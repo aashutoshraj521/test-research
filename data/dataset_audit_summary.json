@@ -1,0 +1,33 @@
+{
+  "total_imagenets_val": 12419,
+  "audit_counts": {
+    "wnid_mismatch_xml": 1140,
+    "missing_xml": 3318,
+    "verified_valid": 7956,
+    "corrupt_image_or_mask": 3,
+    "empty_target_mask": 2
+  },
+  "verified_pool_size": 7956,
+  "verified_pool_classes": 673,
+  "manifest_size": 2000,
+  "manifest_classes": 673,
+  "thresholds": {
+    "color_hist_sim_q80": 0.5620446559254423,
+    "bg_grad_mean_q75": 89.92219543457031,
+    "boundary_grad_q25": 121.48794174194336,
+    "thin_frac_3px_q82": 0.1878581945206269
+  },
+  "manifest_difficult_counts": {
+    "diff_small": 410,
+    "diff_large": 402,
+    "diff_multi_target": 576,
+    "diff_multi_category": 324,
+    "diff_touch_boundary": 902,
+    "diff_similar_color": 688,
+    "diff_camouflaged": 292,
+    "diff_cluttered_bg": 499,
+    "diff_thin_structure": 589,
+    "diff_fur_feather_fine": 644,
+    "diff_partially_occluded": 690
+  }
+}

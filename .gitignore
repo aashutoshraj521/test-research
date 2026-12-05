@@ -1,0 +1,35 @@
+# Python environment & bytecode caches
+.venv/
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+
+# Downloaded model weights & cloned upstream repositories (commits pinned in CONFIG.yaml)
+checkpoints/
+repos/
+
+# Raw ImageNet / ImageNet-S archives, images, annotations, and wheel caches
+# Retain only lightweight audit & pool metadata files
+data/*
+!data/dataset_audit_summary.json
+!data/full_matched_audit.json
+!data/full_matched_metadata.csv
+
+# Raw binary masks, foreground extractions, and intermediate QA sheet PNGs
+outputs/masks/
+outputs/foregrounds/
+outputs/instance_eval/masks/
+outputs/instance_eval/foregrounds/
+outputs/instance_eval/tier1_gt_masks/
+outputs/instance_eval/tier1_qa_sheets/
+
+# Local archive bundle (all tracked source artifacts are included directly)
+SAM_BENCHMARK_REVIEW.zip
+
+# OS / editor artifacts & environment secrets
+.DS_Store
+Thumbs.db
+.env
+*.tmp
+*.bak

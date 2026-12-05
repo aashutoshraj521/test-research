@@ -1,0 +1,26 @@
+{
+  "model": "hq_sam2",
+  "tag": "hq_sam2",
+  "num_images": 2000,
+  "seed": 42,
+  "checkpoint_path": "C:\\Users\\Aashutosh Raj\\Desktop\\test research\\checkpoints\\sam2.1_hq_hiera_large.pt",
+  "repo_url": "https://github.com/SysCV/sam-hq/tree/main/sam-hq2",
+  "prompt_config": "Box prompt [x1,y1,x2,y2], multimask_output=False, hq_token_only=False, bfloat16",
+  "input_resolution": "1024x1024 (SAM2Transforms)",
+  "mask_selection_rule": "Single HQ2-fused mask output (multimask_output=False, hq_token_only=False)",
+  "mask_threshold_rule": "Logits > 0.0 (float mask > 0.5)",
+  "device_name": "NVIDIA RTX 4000 Ada Generation",
+  "load_time_s": 6.962930000000597,
+  "total_inference_time_s": 226.86560689999988,
+  "mean_inference_time_ms": 97.76437959999659,
+  "load_vram_mb": 862.1982421875,
+  "peak_vram_mb": 1590.47265625,
+  "error_count": 0,
+  "versions": {
+    "python": "3.12.10",
+    "torch": "2.10.0+cu128",
+    "numpy": "1.26.4",
+    "cv2": "4.10.0",
+    "pandas": "2.2.3"
+  }
+}

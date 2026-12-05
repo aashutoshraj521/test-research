@@ -1,0 +1,26 @@
+{
+  "model": "sam3_1",
+  "tag": "sam3_1",
+  "num_images": 2000,
+  "seed": 42,
+  "checkpoint_path": "C:\\Users\\Aashutosh Raj\\Desktop\\test research\\checkpoints\\sam3.1_multiplex.pt",
+  "repo_url": "https://github.com/facebookresearch/sam3",
+  "prompt_config": "Sam3MultiplexVideoPredictor add_prompt(bounding_boxes=[xmin,ymin,w,h] norm), det>=0.4, use_fa3=False, bfloat16",
+  "input_resolution": "1008x1008 (Sam3MultiplexVideoPredictor)",
+  "mask_selection_rule": "Top candidate by out_probs * (0.1 + box_IoU(mask_bbox, prompt_box))",
+  "mask_threshold_rule": "default_output_prob_thresh=0.5",
+  "device_name": "NVIDIA RTX 4000 Ada Generation",
+  "load_time_s": 26.84383600000001,
+  "total_inference_time_s": 1147.8683715000006,
+  "mean_inference_time_ms": 546.2514474500258,
+  "load_vram_mb": 3735.1640625,
+  "peak_vram_mb": 5982.3154296875,
+  "error_count": 0,
+  "versions": {
+    "python": "3.12.10",
+    "torch": "2.10.0+cu128",
+    "numpy": "1.26.4",
+    "cv2": "4.10.0",
+    "pandas": "2.2.3"
+  }
+}

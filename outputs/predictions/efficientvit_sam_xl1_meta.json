@@ -1,0 +1,26 @@
+{
+  "model": "efficientvit_sam_xl1",
+  "tag": "efficientvit_sam_xl1",
+  "num_images": 2000,
+  "seed": 42,
+  "checkpoint_path": "C:\\Users\\Aashutosh Raj\\Desktop\\test research\\checkpoints\\efficientvit_sam_xl1.pt",
+  "repo_url": "https://github.com/mit-han-lab/efficientvit",
+  "prompt_config": "Box prompt [x1,y1,x2,y2], multimask_output=True",
+  "input_resolution": "Longest side resized to 1024 (padded 1024x1024)",
+  "mask_selection_rule": "Highest predicted IoU among 3 candidates (argmax(iou_predictions))",
+  "mask_threshold_rule": "Logits > 0.0",
+  "device_name": "NVIDIA RTX 4000 Ada Generation",
+  "load_time_s": 6.8455487999999605,
+  "total_inference_time_s": 159.3315507999996,
+  "mean_inference_time_ms": 64.30390595000063,
+  "load_vram_mb": 778.3671875,
+  "peak_vram_mb": 1087.4921875,
+  "error_count": 0,
+  "versions": {
+    "python": "3.12.10",
+    "torch": "2.10.0+cu128",
+    "numpy": "1.26.4",
+    "cv2": "4.10.0",
+    "pandas": "2.2.3"
+  }
+}

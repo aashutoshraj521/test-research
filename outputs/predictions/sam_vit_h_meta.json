@@ -1,0 +1,26 @@
+{
+  "model": "sam_vit_h",
+  "tag": "sam_vit_h",
+  "num_images": 2000,
+  "seed": 42,
+  "checkpoint_path": "C:\\Users\\Aashutosh Raj\\Desktop\\test research\\checkpoints\\sam_vit_h_4b8939.pth",
+  "repo_url": "https://github.com/facebookresearch/segment-anything",
+  "prompt_config": "Box prompt [x1,y1,x2,y2], multimask_output=False",
+  "input_resolution": "Longest side resized to 1024 (padded 1024x1024)",
+  "mask_selection_rule": "Single unambiguous mask output (multimask_output=False)",
+  "mask_threshold_rule": "Logits > 0.0",
+  "device_name": "NVIDIA RTX 4000 Ada Generation",
+  "load_time_s": 8.761734600000636,
+  "total_inference_time_s": 1688.4683731000005,
+  "mean_inference_time_ms": 816.5516115999934,
+  "load_vram_mb": 2509.58056640625,
+  "peak_vram_mb": 5741.20556640625,
+  "error_count": 0,
+  "versions": {
+    "python": "3.12.10",
+    "torch": "2.10.0+cu128",
+    "numpy": "1.26.4",
+    "cv2": "4.10.0",
+    "pandas": "2.2.3"
+  }
+}

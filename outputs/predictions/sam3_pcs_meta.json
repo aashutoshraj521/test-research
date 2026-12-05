@@ -1,0 +1,26 @@
+{
+  "model": "sam3_pcs",
+  "tag": "sam3_pcs",
+  "num_images": 2000,
+  "seed": 42,
+  "checkpoint_path": "C:\\Users\\Aashutosh Raj\\Desktop\\test research\\checkpoints\\sam3.pt",
+  "repo_url": "https://github.com/facebookresearch/sam3",
+  "prompt_config": "PCS geometric box prompt [cx,cy,w,h] norm with 'visual' token, conf>=0.5, bfloat16",
+  "input_resolution": "1008x1008 (Sam3Processor)",
+  "mask_selection_rule": "Top candidate by score * (0.1 + box_IoU(pred_box, prompt_box))",
+  "mask_threshold_rule": "Sigmoid probability > 0.5 (presence*logit > 0.5)",
+  "device_name": "NVIDIA RTX 4000 Ada Generation",
+  "load_time_s": 21.820633299999827,
+  "total_inference_time_s": 645.9157146999996,
+  "mean_inference_time_ms": 307.07174969998954,
+  "load_vram_mb": 3409.6396484375,
+  "peak_vram_mb": 5097.544921875,
+  "error_count": 0,
+  "versions": {
+    "python": "3.12.10",
+    "torch": "2.10.0+cu128",
+    "numpy": "1.26.4",
+    "cv2": "4.10.0",
+    "pandas": "2.2.3"
+  }
+}

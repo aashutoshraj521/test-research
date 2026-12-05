@@ -1,0 +1,293 @@
+# Reproducible Experimental Configuration
+# Benchmark: Box-Guided Foreground Extraction on ImageNet (SAM Family + GrabCut)
+
+experiment:
+  name: sam_imagenet_foreground_extraction_benchmark
+  objective: Evaluate static-image bounding-box-guided foreground segmentation accuracy and failure modes without classifier training, background replacement, or synthetic noise generation.
+  random_seed: 42
+  deterministic_cudnn: true
+  evaluation_scope: Preprocessing and segmentation quality benchmark only
+
+hardware:
+  os: Windows-11-10.0.26200-SP0
+  cpu: Intel(R) Xeon(R) w7-2595X (26 cores, 52 logical processors)
+  gpu: NVIDIA RTX 4000 Ada Generation
+  gpu_vram_gb: 19.99
+
+software:
+  python: "3.12.10"
+  torch: "2.10.0+cu128"
+  torchvision: "0.25.0+cu128"
+  opencv_python: "4.10.0"
+  timm: "1.0.31"
+  hydra_core: "1.3.8"
+  numpy: "1.26.4"
+  scipy: "1.13.1"
+  scikit_image: "0.24.0"
+  pandas: "2.2.3"
+  pyyaml: "6.0.4"
+  statsmodels: "0.14.4"
+  matplotlib: "3.9.2"
+  pycocotools: "2.0.11"
+  psutil: "7.2.2"
+  setuptools: "80.10.2"
+
+dataset:
+  image_source: ILSVRC2012 Validation Images & PASCAL VOC XML Bounding Boxes (data/ILSVRC2012_img_val.tar, 50,000 images)
+  ground_truth_mask_source: ImageNet-S (ImageNetS919) Validation Semantic Segmentation Masks
+  imagenet_s_repo: https://github.com/LUSSeg/ImageNet-S
+  imagenet_s_commit: b2312ba7396151f883362bdc86d71469aa81066e
+  audit_summary:
+    total_imagenets_val_masks: 12419
+    excluded_missing_xml: 3318
+    excluded_wnid_mismatch_xml: 1140
+    excluded_corrupt_image_or_mask: 3
+    excluded_empty_target_mask: 2
+    verified_matched_pool_images: 7956
+    verified_matched_pool_classes: 673
+  evaluated_manifest:
+    path: EVALUATION_MANIFEST.csv
+    num_images: 2000
+    num_classes: 673
+    total_target_bounding_boxes: 3352
+    single_box_images: 1424
+    multi_box_images: 576
+    max_target_boxes_per_image: 16
+    xml_dim_corrected_images: 0
+    image_width_min_median_max: [80, 500, 3264]
+    image_height_min_median_max: [65, 375, 3072]
+    fg_ratio_min_median_mean_max: [0.00012, 0.1754, 0.2372, 0.9982]
+  gt_encoding:
+    formula: "class_id = R + G * 256 (0=background, 1..919=ImageNet-S semantic classes, 1000=ignore/unlabeled)"
+  correspondence_checks:
+    - Image stem matched identically across JPEG, XML annotation, and ImageNet-S PNG mask
+    - Folder WNID mapped to ImageNet-S class_id verified against XML object <name> WNIDs
+    - Bounding-box coordinates scaled proportionally when image (W,H) differs from XML (W,H)
+
+prompt_and_extraction_protocol:
+  bbox_filter: Target-class XML bounding boxes matching image-level WNID only
+  multi_box_aggregation: Segment each target-class bounding box independently, then combine per-instance masks using pixel-wise logical OR
+  prohibited_inputs: No class text prompts, no manual point prompts, no ground-truth masks passed to any model
+  mask_output_format: Lossless PNG uint8 values {0=background, 1=foreground}, exact original image dimensions
+  foreground_extraction_format: Lossless RGBA/RGB PNG preserving exact original uint8 foreground pixels with background zeroed (no resizing, distortion, or background replacement)
+
+evaluation_metrics:
+  primary_metrics:
+    - mean_iou
+    - dice_coefficient
+    - precision
+    - recall
+    - boundary_iou (band width d = max(1, round(0.02 * sqrt(H^2 + W^2))))
+    - boundary_f1 (tolerance tau = max(1, round(0.008 * sqrt(H^2 + W^2))))
+    - fg_loss_rate (FN / (TP + FN))
+    - bg_leakage_rate (FP / (TN + FP))
+    - segmentation_failure_rate (IoU < 0.50 or empty/degenerate mask or runtime error)
+  computational_metrics:
+    - mean_inference_time_ms
+    - median_inference_time_ms
+    - p95_inference_time_ms
+    - peak_gpu_vram_mb (torch.cuda.max_memory_allocated)
+  statistical_testing:
+    method: Paired bootstrap resampling over 2,000 paired image scores
+    n_boot: 2000
+    alpha: 0.05
+    seed: 42
+    output_file: outputs/analysis/PAIRED_BOOTSTRAP_CIS.csv
+
+difficult_case_definitions:
+  source_script: scripts/prepare_dataset.py
+  pool_quantile_thresholds:
+    color_hist_sim_q80: 0.5620446559254423
+    bg_grad_mean_q75: 89.92219543457031
+    boundary_grad_q25: 121.48794174194336
+    thin_frac_3px_q82: 0.1878581945206269
+  subsets:
+    diff_small: {condition: "fg_ratio < 0.05", manifest_count: 410}
+    diff_large: {condition: "fg_ratio > 0.40", manifest_count: 402}
+    diff_multi_target: {condition: "num_target_boxes >= 2", manifest_count: 576}
+    diff_multi_category: {condition: "other_fg_count >= 1 (non-target semantic category pixels present)", manifest_count: 324}
+    diff_touch_boundary: {condition: "target GT foreground touches image border", manifest_count: 902}
+    diff_similar_color: {condition: "delta_e_ring < 18.0 or color_hist_sim >= q80 (0.5620)", manifest_count: 688}
+    diff_camouflaged: {condition: "diff_similar_color == 1 and boundary_grad <= q25 (121.4879)", manifest_count: 292}
+    diff_cluttered_bg: {condition: "bg_grad_mean >= q75 (89.9222)", manifest_count: 499}
+    diff_thin_structure: {condition: "thin_frac_3px >= q82 (0.1879) and isoperimetric_q < 0.25", manifest_count: 589}
+    diff_fur_feather_fine: {condition: "mammals/birds/feathered taxonomy flag and isoperimetric_q < 0.45", manifest_count: 644}
+    diff_partially_occluded: {condition: "XML truncated==1 or other_fg_in_box_ratio >= 0.03 or num_gt_components > num_target_boxes", manifest_count: 690}
+
+models:
+  - tag: grabcut
+    display_name: GrabCut
+    family: Classical Graph-Cut + GMM Baseline
+    official_repo: https://github.com/opencv/opencv
+    checkpoint_file: N/A (OpenCV GrabCut)
+    checkpoint_size_bytes: 0
+    prompt_configuration: "cv2.GC_INIT_WITH_RECT, iterCount=5"
+    input_resolution: "Original resolution (no resize)"
+    mask_selection_strategy: "Deterministic GMM foreground labels (GC_FGD | GC_PR_FGD)"
+    mask_threshold_strategy: "Binary label in {cv2.GC_FGD, cv2.GC_PR_FGD}"
+    device: CPU
+
+  - tag: sam_vit_h
+    display_name: SAM ViT-H
+    family: SAM 1
+    official_repo: https://github.com/facebookresearch/segment-anything
+    git_commit: dca509fe793f601edb92606367a655c15ac00fdf
+    checkpoint_file: checkpoints/sam_vit_h_4b8939.pth
+    checkpoint_size_bytes: 2564550879
+    checkpoint_source: https://dl.fbaipublicfiles.com/segment_anything/sam_vit_h_4b8939.pth
+    prompt_configuration: "Box prompt [x1,y1,x2,y2], multimask_output=False"
+    input_resolution: "Longest side resized to 1024 (padded 1024x1024)"
+    mask_selection_strategy: "Single unambiguous mask output (multimask_output=False)"
+    mask_threshold_strategy: "Logits > 0.0"
+    device: NVIDIA RTX 4000 Ada Generation
+
+  - tag: hq_sam
+    display_name: HQ-SAM
+    family: HQ-SAM 1 (ViT-H + HQ Output Token + Early/Late Fusion)
+    official_repo: https://github.com/SysCV/sam-hq
+    git_commit: e696978d60352dc9a26b12631cd91781502c6546
+    release_date_verified: "2023/06/13 (checkpoints / arXiv:2306.01567, NeurIPS 2023)"
+    checkpoint_file: checkpoints/sam_hq_vit_h.pth
+    checkpoint_size_bytes: 2570940653
+    checkpoint_source: "huggingface://lkeab/hq-sam/sam_hq_vit_h.pth"
+    prompt_configuration: "Box prompt [x1,y1,x2,y2], multimask_output=False, hq_token_only=False"
+    input_resolution: "Longest side resized to 1024 (padded 1024x1024)"
+    mask_selection_strategy: "Single HQ-fused mask output (multimask_output=False, hq_token_only=False)"
+    mask_threshold_strategy: "Logits > 0.0"
+    device: NVIDIA RTX 4000 Ada Generation
+
+  - tag: sam2_large
+    display_name: SAM 2 Large
+    family: SAM 2 (Hiera-Large)
+    official_repo: https://github.com/facebookresearch/sam2
+    git_commit: 2b90b9f5ceec907a1c18123530e92e794ad901a4
+    checkpoint_file: checkpoints/sam2_hiera_large.pt
+    checkpoint_size_bytes: 897952466
+    checkpoint_source: https://dl.fbaipublicfiles.com/segment_anything_2/072824/sam2_hiera_large.pt
+    prompt_configuration: "Box prompt [x1,y1,x2,y2], multimask_output=False, dynamic_multimask_via_stability=True, bfloat16"
+    input_resolution: "1024x1024 (SAM2Transforms)"
+    mask_selection_strategy: "Single mask with stability fallback (dynamic_multimask_via_stability=True)"
+    mask_threshold_strategy: "Logits > 0.0 (float mask > 0.5)"
+    device: NVIDIA RTX 4000 Ada Generation
+
+  - tag: sam2_1_large
+    display_name: SAM 2.1 Large
+    family: SAM 2.1 (Hiera-Large, 224.4M params)
+    official_repo: https://github.com/facebookresearch/sam2
+    git_commit: 2b90b9f5ceec907a1c18123530e92e794ad901a4
+    release_date_verified: "2024-09-29"
+    checkpoint_file: checkpoints/sam2.1_hiera_large.pt
+    checkpoint_size_bytes: 898083611
+    checkpoint_source: https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_large.pt
+    prompt_configuration: "Box prompt [x1,y1,x2,y2], multimask_output=False, dynamic_multimask_via_stability=True, bfloat16"
+    input_resolution: "1024x1024 (SAM2Transforms)"
+    mask_selection_strategy: "Single mask with stability fallback (dynamic_multimask_via_stability=True)"
+    mask_threshold_strategy: "Logits > 0.0 (float mask > 0.5)"
+    device: NVIDIA RTX 4000 Ada Generation
+
+  - tag: hq_sam2
+    display_name: HQ-SAM 2
+    family: HQ-SAM 2 (SAM 2.1 Hiera-Large + HQ Token Fusion)
+    official_repo: https://github.com/SysCV/sam-hq/tree/main/sam-hq2
+    git_commit: e696978d60352dc9a26b12631cd91781502c6546
+    release_date_verified: "2024-11-17"
+    checkpoint_file: checkpoints/sam2.1_hq_hiera_large.pt
+    checkpoint_size_bytes: 898844313
+    checkpoint_source: "huggingface://lkeab/hq-sam/sam2.1_hq_hiera_large.pt"
+    prompt_configuration: "Box prompt [x1,y1,x2,y2], multimask_output=False, hq_token_only=False, bfloat16"
+    input_resolution: "1024x1024 (SAM2Transforms)"
+    mask_selection_strategy: "Single HQ2-fused mask output (multimask_output=False, hq_token_only=False)"
+    mask_threshold_strategy: "Logits > 0.0 (float mask > 0.5)"
+    device: NVIDIA RTX 4000 Ada Generation
+
+  - tag: efficientvit_sam_xl1
+    display_name: EfficientViT-SAM-XL1
+    family: EfficientViT-SAM (203.3M params)
+    official_repo: https://github.com/mit-han-lab/efficientvit
+    git_commit: de7d7733cc0329f391b33f1f459271562ec27bd5
+    checkpoint_file: checkpoints/efficientvit_sam_xl1.pt
+    checkpoint_size_bytes: 814022923
+    checkpoint_source: "huggingface://mit-han-lab/efficientvit-sam/efficientvit_sam_xl1.pt"
+    prompt_configuration: "Box prompt [x1,y1,x2,y2], multimask_output=True"
+    input_resolution: "Longest side resized to 1024 (padded 1024x1024)"
+    mask_selection_strategy: "Highest predicted IoU among 3 candidates (argmax(iou_predictions))"
+    mask_threshold_strategy: "Logits > 0.0"
+    device: NVIDIA RTX 4000 Ada Generation
+    compatibility_shims:
+      - Stubbed missing onnx export helper and replaced TritonRMSNorm with PyTorch RMSNorm fallback on Windows
+
+  - tag: sam3_pvs
+    display_name: SAM 3 (PVS)
+    family: SAM 3 (Interactive Promptable Visual Segmentation)
+    official_repo: https://github.com/facebookresearch/sam3
+    git_commit: 31cb7e624e4fe95301b1be1d4e809111593d2e45
+    checkpoint_file: checkpoints/sam3.pt
+    checkpoint_size_bytes: 3450062241
+    checkpoint_source: "huggingface://facebook/sam3/sam3.pt"
+    prompt_configuration: "PVS interactive box [x1,y1,x2,y2] via predict_inst(multimask_output=False), bfloat16"
+    input_resolution: "1008x1008 (Sam3Processor)"
+    mask_selection_strategy: "Single PVS instance mask (multimask_output=False)"
+    mask_threshold_strategy: "Logits > 0.0"
+    device: NVIDIA RTX 4000 Ada Generation
+    compatibility_shims:
+      - Windows OpenCV/CPU fallbacks substituted for Linux-only Triton EDT, connected_components, and NMS kernels
+
+  - tag: sam3_pcs
+    display_name: SAM 3 (PCS)
+    family: SAM 3 (Promptable Concept Segmentation / Detector Box Prompt)
+    official_repo: https://github.com/facebookresearch/sam3
+    git_commit: 31cb7e624e4fe95301b1be1d4e809111593d2e45
+    checkpoint_file: checkpoints/sam3.pt
+    checkpoint_size_bytes: 3450062241
+    checkpoint_source: "huggingface://facebook/sam3/sam3.pt"
+    prompt_configuration: "PCS geometric box prompt [cx,cy,w,h] norm with 'visual' token, conf>=0.5, bfloat16"
+    input_resolution: "1008x1008 (Sam3Processor)"
+    mask_selection_strategy: "Top candidate by score * (0.1 + box_IoU(pred_box, prompt_box))"
+    mask_threshold_strategy: "Sigmoid probability > 0.5 (presence*logit > 0.5)"
+    device: NVIDIA RTX 4000 Ada Generation
+    compatibility_shims:
+      - Windows OpenCV/CPU fallbacks substituted for Linux-only Triton EDT, connected_components, and NMS kernels
+
+  - tag: sam3_1
+    display_name: SAM 3.1 (PCS)
+    family: SAM 3.1 Object Multiplex (Detector Box Prompt)
+    official_repo: https://github.com/facebookresearch/sam3
+    git_commit: 31cb7e624e4fe95301b1be1d4e809111593d2e45
+    release_date_verified: "2026-03-27"
+    checkpoint_file: checkpoints/sam3.1_multiplex.pt
+    checkpoint_size_bytes: 3502755717
+    checkpoint_source: "huggingface://facebook/sam3.1/sam3.1_multiplex.pt"
+    prompt_configuration: "Sam3MultiplexVideoPredictor add_prompt(bounding_boxes=[xmin,ymin,w,h] norm), det>=0.4, use_fa3=False, bfloat16"
+    input_resolution: "1008x1008 (Sam3MultiplexVideoPredictor)"
+    mask_selection_strategy: "Top candidate by out_probs * (0.1 + box_IoU(mask_bbox, prompt_box))"
+    mask_threshold_strategy: "default_output_prob_thresh=0.5"
+    device: NVIDIA RTX 4000 Ada Generation
+    compatibility_shims:
+      - "use_fa3=False on Windows RTX 4000 Ada + Triton CPU/OpenCV fallbacks + float() mask conversion"
+
+  - tag: sam3_1_pvs
+    display_name: SAM 3.1 (PVS)
+    family: SAM 3.1 Object Multiplex (Tracker Interactive Box-Corner PVS)
+    official_repo: https://github.com/facebookresearch/sam3
+    git_commit: 31cb7e624e4fe95301b1be1d4e809111593d2e45
+    release_date_verified: "2026-03-27"
+    checkpoint_file: checkpoints/sam3.1_multiplex.pt
+    checkpoint_size_bytes: 3502755717
+    checkpoint_source: "huggingface://facebook/sam3.1/sam3.1_multiplex.pt"
+    prompt_configuration: "Sam3MultiplexVideoPredictor tracker add_prompt(points=[[x1,y1],[x2,y2]] norm, point_labels=[2,3]), use_fa3=False, bfloat16"
+    input_resolution: "1008x1008 (Sam3MultiplexVideoPredictor)"
+    mask_selection_strategy: "Tracker output for obj_id per box"
+    mask_threshold_strategy: "Logits > 0.0"
+    device: NVIDIA RTX 4000 Ada Generation
+    compatibility_shims:
+      - "use_fa3=False + Triton CPU/OpenCV fallbacks + initialized cached_frame_outputs[0]={} before tracker add_prompt"
+
+deliverables:
+  - SAM_BENCHMARK_REPORT.md
+  - MODEL_COMPARISON.csv
+  - PER_IMAGE_RESULTS.csv
+  - PER_CLASS_RESULTS.csv
+  - FAILURE_ANALYSIS.md
+  - VISUAL_COMPARISONS/
+  - EVALUATION_MANIFEST.csv
+  - CONFIG.yaml

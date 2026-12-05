@@ -1,0 +1,12 @@
+{
+  "model_tag": "hq_sam2",
+  "num_images": 1000,
+  "num_instances": 2352,
+  "load_time_s": 4.357879099999991,
+  "total_wall_time_s": 133.34267429999818,
+  "mean_image_time_ms": 107.65826709994508,
+  "mean_amortized_instance_ms": 45.77307274657529,
+  "mean_box_decode_ms": 11.406630824869515,
+  "peak_vram_mb": 1590.47265625,
+  "seed": 42
+}

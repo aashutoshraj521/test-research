@@ -1,0 +1,12 @@
+{
+  "model_tag": "sam3_1_pvs",
+  "num_images": 1000,
+  "num_instances": 2352,
+  "load_time_s": 32.03262320000067,
+  "total_wall_time_s": 819.9121582999978,
+  "mean_image_time_ms": 778.5650453000054,
+  "mean_amortized_instance_ms": 331.0225532738118,
+  "mean_box_decode_ms": 316.74685484689945,
+  "peak_vram_mb": 5741.86328125,
+  "seed": 42
+}

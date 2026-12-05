@@ -1,0 +1,26 @@
+{
+  "model": "grabcut",
+  "tag": "grabcut",
+  "num_images": 2000,
+  "seed": 42,
+  "checkpoint_path": "N/A (OpenCV GrabCut)",
+  "repo_url": "https://github.com/opencv/opencv",
+  "prompt_config": "cv2.GC_INIT_WITH_RECT, iterCount=5",
+  "input_resolution": "Original resolution (no resize)",
+  "mask_selection_rule": "Deterministic GMM foreground labels (GC_FGD | GC_PR_FGD)",
+  "mask_threshold_rule": "Binary label in {cv2.GC_FGD, cv2.GC_PR_FGD}",
+  "device_name": "CPU",
+  "load_time_s": 0.0023138999968068674,
+  "total_inference_time_s": 6950.424451400002,
+  "mean_inference_time_ms": 3445.511751150012,
+  "load_vram_mb": 0.0,
+  "peak_vram_mb": 0.0,
+  "error_count": 0,
+  "versions": {
+    "python": "3.12.10",
+    "torch": "2.10.0+cu128",
+    "numpy": "1.26.4",
+    "cv2": "4.10.0",
+    "pandas": "2.2.3"
+  }
+}

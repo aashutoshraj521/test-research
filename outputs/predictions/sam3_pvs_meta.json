@@ -1,0 +1,26 @@
+{
+  "model": "sam3_pvs",
+  "tag": "sam3_pvs",
+  "num_images": 2000,
+  "seed": 42,
+  "checkpoint_path": "C:\\Users\\Aashutosh Raj\\Desktop\\test research\\checkpoints\\sam3.pt",
+  "repo_url": "https://github.com/facebookresearch/sam3",
+  "prompt_config": "PVS interactive box [x1,y1,x2,y2] via predict_inst(multimask_output=False), bfloat16",
+  "input_resolution": "1008x1008 (Sam3Processor)",
+  "mask_selection_rule": "Single PVS instance mask (multimask_output=False)",
+  "mask_threshold_rule": "Logits > 0.0",
+  "device_name": "NVIDIA RTX 4000 Ada Generation",
+  "load_time_s": 20.682022799999686,
+  "total_inference_time_s": 381.63690979999956,
+  "mean_inference_time_ms": 171.69356630000587,
+  "load_vram_mb": 3573.28515625,
+  "peak_vram_mb": 4475.95458984375,
+  "error_count": 0,
+  "versions": {
+    "python": "3.12.10",
+    "torch": "2.10.0+cu128",
+    "numpy": "1.26.4",
+    "cv2": "4.10.0",
+    "pandas": "2.2.3"
+  }
+}
