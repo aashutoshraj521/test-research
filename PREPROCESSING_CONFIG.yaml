@@ -1,0 +1,158 @@
+# ==============================================================================
+# Authoritative Preprocessing & Architecture Configuration
+# Project: ImageNet-Instance-Foreground (Preprocessing Validation & Spec Stage)
+# Status: Validated across 1,000 images / 2,352 boxes; awaiting review sign-off
+#         before full ImageNet-1K (ILSVRC2012 CLS-LOC) extraction.
+# ==============================================================================
+
+project:
+  name: ImageNet-Instance-Foreground
+  stage: preprocessing_validation_complete
+  source_dataset: ImageNet-1K (ILSVRC2012 CLS-LOC)
+  sample_unit: One valid distinct annotated target bounding box -> one independent sample
+  mask_semantics: Modal visible pixels only (no inpainting, no repositioning)
+
+environment:
+  os: Windows 11 (win32)
+  python: "3.12.10"
+  gpu: NVIDIA RTX 4000 Ada Generation (20 GB VRAM)
+  packages:
+    torch: "2.10.0+cu128"
+    cuda_toolkit: "12.8"
+    timm: "1.0.31"
+    numpy: "1.26.4"
+    scipy: "1.13.1"
+    opencv_python_headless: "4.10.0"
+    scikit_image: "0.24.0"
+    pandas: "2.2.3"
+    pyarrow: "17.0.0"
+    pillow: "13.0.0"
+  random_seed: 42
+  bootstrap_resamples: 2000
+
+segmentation:
+  model: hq_sam2
+  architecture: SAM2-Hiera-Large + HQ-SAM Adapter
+  checkpoint_path: checkpoints/sam2.1_hq_hiera_large.pt
+  checkpoint_size_bytes: 898844313
+  checkpoint_sha256: 03b8be4b4f282c3d7365715a033918d9ac67cbc597660ccc274448aa1c8cdb05
+  prompt_source: Original ILSVRC2012 XML bounding box (proportional rescaling if image dims != XML dims)
+  inference_settings:
+    multimask_output: false
+    hq_token_only: false
+    precision: bfloat16
+    mask_logit_threshold: 0.5
+    binarization_note: Logits > 0.5 at native image resolution (H, W)
+
+connected_component_analysis:
+  apply_on: undilated_raw_mask
+  connectivity_convention: 1px_8_connected
+  pre_dilation: false
+  pre_closing: false
+  pre_hole_filling: false
+  proximity_features_only_px: [2, 3]
+  reference_selection_policy:
+    primary_criterion: component_area_within_target_bbox
+    tie_breaker: total_component_area_px
+    preserve_full_reference_beyond_bbox: true
+  qc_flag_triggers:
+    low_hq_sam2_pred_iou_lt: 0.70
+    near_tie_secondary_ratio_ge: 0.80
+    largest_component_fraction_lt: 0.50
+    ref_low_box_overlap_lt: 0.50
+    ref_zero_in_target_box: true
+    ref_differs_from_global_largest: true
+    ref_peer_box_intrusion_ratio_ge: 0.25
+    ref_peer_disjoint_gt_captured_ge: 1
+    detect_libjpeg_decode_warnings: true
+
+semantic_component_filtering:
+  recommended_strategy: C2
+  secondary_ablation_strategies: [C0, C1, C3]
+  feature_extractor:
+    architecture: vit_giant_patch14_dinov2.lvd142m
+    checkpoint_path: checkpoints/vit_giant_patch14_dinov2.safetensors
+    checkpoint_size_bytes: 4545971222
+    checkpoint_sha256: 949077749c7a414f3443a007cf021d085bc11deb0b08959a6e32e170b1e8e359
+    num_parameters: 1136479232
+    embed_dim: 1536
+    patch_size: 14
+    num_prefix_tokens: 1
+    frozen: true
+    precision: bfloat16_autocast_with_float32_pooling
+  input_preparation:
+    crop_strategy: tight_component_bbox
+    masking_policy: zeroed_in_imagenet_normalized_space
+    exclude_other_disconnected_components: true
+    imagenet_mean: [0.485, 0.456, 0.406]
+    imagenet_std: [0.229, 0.224, 0.225]
+    input_resolution: [518, 518]
+    patch_grid: [37, 37]
+    preserve_aspect_ratio: resize_longest_side_to_518_centered_letterbox_pad
+    interpolation_downscale: cv2.INTER_AREA
+    interpolation_upscale: cv2.INTER_CUBIC
+    pooling: foreground_patch_fraction_weighted_average + L2_norm
+    pooling_weight_fallback: max_patch_then_center_patch
+  similarity_policy:
+    reference_target: C1
+    transitive_secondary_chaining: false
+    c2_calibrated_threshold: 0.300
+    uncertainty_review_band: [0.260, 0.340]
+    insufficient_visual_info_area_lt_px: 25
+    c3_reference_only:
+      calibrated_threshold: 0.380
+      standardization_note: L2 regularized logistic model fit strictly on calibration split (n=116); reported separately from C2
+      coefficients:
+        cos_sim: 0.2199
+        box_ov: 0.3976
+        excl_peer: 0.2997
+        log_dist: -0.6125
+        norm_dist: 0.5249
+        log_area: 0.8645
+        bias: 0.0308
+  mask_combination: pixelwise_logical_or
+
+boundary_preservation:
+  order_of_operations: post_component_filtering
+  recommended_fixed_variant: D0
+  recommended_fixed_radius_px: 0
+  optional_scale_adaptive_variant: D_adapt
+  adaptive_radius_rule_px:
+    small_lt_4096px: 0
+    medium_4096_to_32767px: 1
+    large_ge_32768px: 2
+  dilation_method: exact_euclidean_distance_transform
+  clip_to_image_bounds: true
+  clip_to_original_bbox: false
+  guard_against_rejected_components: true
+  guard_formula: "(edt <= radius_px) & (~rejected_components_union)"
+
+storage_and_schema:
+  native_rgb_preserved: true
+  native_resolution_preserved: true
+  native_aspect_ratio_preserved: true
+  mask_format: lossless_uint8_png_0_1
+  foreground_format: lossless_rgba_png_transparent_zero_bg
+  metadata_format: apache_parquet_snappy
+  metadata_schema_file: METADATA_SCHEMA.json
+  dataset_spec_file: MASTER_DATASET_SPEC.md
+  permanent_mask_layers:
+    - masks/raw/
+    - masks/component_filtered/
+    - masks/boundary_expanded/
+  permanent_fg_layers:
+    - foregrounds/raw/
+    - foregrounds/component_filtered/
+    - foregrounds/boundary_expanded/
+  duplicate_auditing:
+    within_image_box_iou_flag: 0.50
+    within_image_box_containment_flag: 0.90
+    within_image_mask_iou_flag: 0.70
+    source_image_exact_sha256: true
+    source_image_dhash_hamming_le: 4
+    retention_policy: keep_all_valid_boxes_in_master_flag_duplicates
+
+partition_and_leakage_policy:
+  preserve_official_imagenet_splits: true
+  enforce_source_image_grouping: true
+  enforce_near_duplicate_cluster_grouping: true

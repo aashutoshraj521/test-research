@@ -1,0 +1,48 @@
+{
+  "cohort_images": 1000,
+  "cohort_instances": 2352,
+  "exact_sha256_duplicate_groups": 0,
+  "near_dhash_le4_duplicate_pairs": 0,
+  "exif_non1_orientation_entries": [
+    {
+      "image_id": "ILSVRC2012_val_00046898",
+      "exif_orientation": 0
+    },
+    {
+      "image_id": "ILSVRC2012_val_00014683",
+      "exif_orientation": 0
+    }
+  ],
+  "libjpeg_corrupt_decode_warning_count": 10,
+  "libjpeg_corrupt_decode_warnings": [
+    "Corrupt JPEG data: bad Huffman code",
+    "Corrupt JPEG data: bad Huffman code",
+    "Corrupt JPEG data: bad Huffman code",
+    "Corrupt JPEG data: bad Huffman code",
+    "Corrupt JPEG data: 1380 extraneous bytes before marker 0xd9",
+    "Corrupt JPEG data: 2634 extraneous bytes before marker 0xd9",
+    "Corrupt JPEG data: bad Huffman code",
+    "Corrupt JPEG data: 52 extraneous bytes before marker 0xd9",
+    "Corrupt JPEG data: bad Huffman code",
+    "Corrupt JPEG data: bad Huffman code"
+  ],
+  "classes_before_mismatch_exclusion": 673,
+  "classes_after_valid_tier2_exclusion": 670,
+  "classes_excluded_in_tier2_valid": [
+    {
+      "wnid": "n02980441",
+      "class_name": "castle",
+      "instance_id": "ILSVRC2012_val_00018553__box_00"
+    },
+    {
+      "wnid": "n02948072",
+      "class_name": "candle",
+      "instance_id": "ILSVRC2012_val_00045660__box_00"
+    },
+    {
+      "wnid": "n02606052",
+      "class_name": "rock beauty",
+      "instance_id": "ILSVRC2012_val_00046491__box_00"
+    }
+  ]
+}

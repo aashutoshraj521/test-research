@@ -1,0 +1,32 @@
+{
+  "architecture": "vit_giant_patch14_dinov2.lvd142m",
+  "timm_version": "1.0.31",
+  "torch_version": "2.10.0+cu128",
+  "cuda_device": "NVIDIA RTX 4000 Ada Generation",
+  "num_parameters": 1136479232,
+  "embed_dim": 1536,
+  "patch_size": 14,
+  "input_resolution": [
+    518,
+    518
+  ],
+  "patch_grid": [
+    37,
+    37
+  ],
+  "num_prefix_tokens": 1,
+  "checkpoint_path": "C:\\Users\\Aashutosh Raj\\Desktop\\test research\\checkpoints\\vit_giant_patch14_dinov2.safetensors",
+  "checkpoint_size_bytes": 4545971222,
+  "checkpoint_sha256": "949077749c7a414f3443a007cf021d085bc11deb0b08959a6e32e170b1e8e359",
+  "preprocessing": {
+    "crop_strategy": "tight_component_bbox",
+    "background_and_other_comp_masking": "zeroed_in_imagenet_normalized_space (ImageNet mean RGB)",
+    "aspect_ratio_preservation": "resize_longest_side_to_518_centered_letterbox_pad",
+    "interpolation_rgb": "bicubic (upscale) / area (downscale)",
+    "pooling": "foreground_patch_fraction_weighted_average_over_37x37_patch_tokens + L2_norm",
+    "precision": "bfloat16_autocast_with_float32_pooling"
+  },
+  "total_components_embedded": 11366,
+  "peak_vram_mb": 6881.3798828125,
+  "wall_time_s": 1131.0446077000015
+}
