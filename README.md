@@ -1,8 +1,14 @@
-# SAM ImageNet Foreground Extraction Benchmark & Instance Verification
+# Open Set Recognition experiments
+
+Start with the [project status](docs/PROJECT_STATUS.md), [six-experiment evidence index](docs/EXPERIMENT_INDEX.md) and [change history](docs/CHANGELOG.md). The benchmark below covers the first two studies. The index also covers boundary preservation, component filtering, DINOv2 calibration and combined preprocessing.
+
+Historical selections and pipeline recommendations are experimental. Researcher approval is required for adoption. The [implementation record](https://github.com/aashutoshraj521/osr-research/blob/main/docs/IMPLEMENTATION_RECORD.md) governs finalized decisions.
+
+## SAM ImageNet Foreground Extraction Benchmark & Instance Verification
 
 Controlled experimental evaluation selecting the optimal Segment Anything Model (SAM) variant for bounding-box-guided foreground extraction on ImageNet (`ILSVRC2012` bounding boxes evaluated against pixel-level `ImageNet-S` ground truth).
 
-**Selected Model:** **`HQ-SAM 2`** (`sam2.1_hq_hiera_large.pt`) — superior region and boundary accuracy across both image-level evaluation (`N = 2,000` images, `673` WordNet classes, `11` models) and independent per-instance verification (`2,352` boxes across `1,000` images; `153` manually visually verified instance masks), running `4.9x–27.8x` faster than SAM 3.1 / SAM ViT-H at `1.59 GB` peak VRAM.
+**Benchmark recommendation:** **`HQ-SAM 2`** (`sam2.1_hq_hiera_large.pt`) — superior region and boundary accuracy across both image-level evaluation (`N = 2,000` images, `673` WordNet classes, `11` models) and independent per-instance verification (`2,352` boxes across `1,000` images; `153` manually visually verified instance masks), running `4.9x–27.8x` faster than SAM 3.1 / SAM ViT-H at `1.59 GB` peak VRAM.
 
 ---
 

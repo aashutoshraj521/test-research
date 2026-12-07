@@ -54,7 +54,7 @@ ImageNet-Instance-Foreground/
 
 ## 3. Authoritative Preprocessing Pipeline (12-Step Sequence)
 
-Every eligible image containing at least one valid target bounding box executes the following deterministic sequence (aligned with [PREPROCESSING_CONFIG.yaml](file:///c:/Users/Aashutosh%20Raj/Desktop/test%20research/PREPROCESSING_CONFIG.yaml) and [PREPROCESSING_RECOMMENDATION.md](file:///c:/Users/Aashutosh%20Raj/Desktop/test%20research/PREPROCESSING_RECOMMENDATION.md)):
+Every eligible image containing at least one valid target bounding box executes the following deterministic sequence (aligned with [PREPROCESSING_CONFIG.yaml](PREPROCESSING_CONFIG.yaml) and [PREPROCESSING_RECOMMENDATION.md](PREPROCESSING_RECOMMENDATION.md)):
 
 1. **Image & XML Ingestion**: Decode RGB image respecting EXIF orientation (`ImageOps.exif_transpose`), verify decodability (capturing silent libjpeg corrupt-Huffman / extraneous-byte stderr warnings and flagging `CORRUPT_JPEG_DECODE` for review) and non-zero dimensions `(W, H)`, parse ILSVRC2012 PASCAL VOC XML, validate WordNet `wnid` (`n\d{8}`), proportionally scale bounding boxes if `(W, H) != (xml_W, xml_H)`, clamp to `[0..W, 0..H]`, and reject/log zero-area or invalid boxes into `quality_control/rejected_annotations.csv`.
 2. **Segmentation Extraction (`HQ-SAM 2`)**: Load `sam2.1_hq_hiera_large.pt` (`sha256: 03b8be4b4f282c3d7365715a033918d9ac67cbc597660ccc274448aa1c8cdb05`). Compute image embedding once per image; prompt each validated target box `[x1, y1, x2, y2]` independently (`multimask_output=False`, `hq_token_only=False`, `bfloat16`), saving permanent raw binary mask `masks/raw/<wnid>/<instance_id>.png` (`uint8 {0, 1}`) and native `iou_predictions` + `stability_score`. Flag empty masks (`raw_mask_area_px == 0`).
@@ -67,7 +67,7 @@ Every eligible image containing at least one valid target bounding box executes 
 9. **Boundary Expansion (Post-Filtering)**: Apply the validated fixed-radius default **`D0` (`0 px`)** (or opt-in scale-adaptive **`D_adapt` [`0 px` `<4,096 px`, `1 px` `4,096–32,767 px`, `2 px` `>=32,768 px`]**) using exact Euclidean distance transform (`scipy.ndimage.distance_transform_edt`), clamped only to native image boundaries (never clipped to XML box) and **strictly masked against `~rejected_union`** (`guarded dilation`) so rejected component pixels are never reintroduced (`masks/boundary_expanded/`). Record any artificial connections formed across retained components or background holes filled.
 10. **Original RGB Extraction**: Extract original uint8 RGB values onto the retained mask, setting non-mask pixels strictly to `(0, 0, 0, 0)` (zero RGB, alpha = 0) and retained mask pixels to `(R, G, B, 255)`.
 11. **Tight Lossless Foreground Cropping**: Crop the RGBA array to the tight bounding box `[cx1, cy1, cx2, cy2]` enclosing the final expanded mask (storing exact `crop_bbox_xyxy` relative to `(W, H)`).
-12. **Lossless Serialization & Metadata Commit**: Save lossless PNG masks and RGBA foregrounds, write component embeddings shard, and commit validated instance row conforming to [METADATA_SCHEMA.json](file:///c:/Users/Aashutosh%20Raj/Desktop/test%20research/METADATA_SCHEMA.json) into `annotations/metadata.parquet`.
+12. **Lossless Serialization & Metadata Commit**: Save lossless PNG masks and RGBA foregrounds, write component embeddings shard, and commit validated instance row conforming to [METADATA_SCHEMA.json](METADATA_SCHEMA.json) into `annotations/metadata.parquet`.
 
 ---
 

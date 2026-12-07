@@ -1,0 +1,10 @@
+# Experimental changelog
+
+## 2026-12-07
+
+Added permanent instructions, [status](PROJECT_STATUS.md), [evidence index](EXPERIMENT_INDEX.md) and README navigation. Converted workstation links to relative paths. No experimental data or methods changed.
+
+## Earlier evidence imports
+
+- [78cef89](https://github.com/aashutoshraj521/test-research/commit/78cef89) added boundary, component, threshold and combined studies plus dataset design proposals.
+- [bdc05f6](https://github.com/aashutoshraj521/test-research/commit/bdc05f6) added the SAM benchmark and instance verification.

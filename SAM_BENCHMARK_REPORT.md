@@ -13,12 +13,12 @@ This benchmark evaluates **11 segmentation models and prompting configurations**
 - **Strict experimental boundary**: This study covers **dataset preprocessing and segmentation quality evaluation only**. No classifier training, open-set recognition (OSR), maximum logit score (MLS), synthetic noise, or background replacement was performed.
 
 All primary deliverables and reproducible scripts are linked in the workspace root:
-- Complete configuration: [CONFIG.yaml](file:///c:/Users/Aashutosh%20Raj/Desktop/test%20research/CONFIG.yaml)
-- Evaluated image manifest: [EVALUATION_MANIFEST.csv](file:///c:/Users/Aashutosh%20Raj/Desktop/test%20research/EVALUATION_MANIFEST.csv)
-- Quantitative results: [MODEL_COMPARISON.csv](file:///c:/Users/Aashutosh%20Raj/Desktop/test%20research/MODEL_COMPARISON.csv), [PER_IMAGE_RESULTS.csv](file:///c:/Users/Aashutosh%20Raj/Desktop/test%20research/PER_IMAGE_RESULTS.csv), [PER_CLASS_RESULTS.csv](file:///c:/Users/Aashutosh%20Raj/Desktop/test%20research/PER_CLASS_RESULTS.csv)
-- Failure taxonomy & case studies: [FAILURE_ANALYSIS.md](file:///c:/Users/Aashutosh%20Raj/Desktop/test%20research/FAILURE_ANALYSIS.md)
-- Visual panels & charts: [VISUAL_COMPARISONS/](file:///c:/Users/Aashutosh%20Raj/Desktop/test%20research/VISUAL_COMPARISONS)
-- Scripts: [download_assets.py](file:///c:/Users/Aashutosh%20Raj/Desktop/test%20research/scripts/download_assets.py), [prepare_dataset.py](file:///c:/Users/Aashutosh%20Raj/Desktop/test%20research/scripts/prepare_dataset.py), [run_model.py](file:///c:/Users/Aashutosh%20Raj/Desktop/test%20research/scripts/run_model.py), [evaluate_results.py](file:///c:/Users/Aashutosh%20Raj/Desktop/test%20research/scripts/evaluate_results.py), [generate_visuals.py](file:///c:/Users/Aashutosh%20Raj/Desktop/test%20research/scripts/generate_visuals.py), [common_metrics.py](file:///c:/Users/Aashutosh%20Raj/Desktop/test%20research/scripts/common_metrics.py)
+- Complete configuration: [CONFIG.yaml](CONFIG.yaml)
+- Evaluated image manifest: [EVALUATION_MANIFEST.csv](EVALUATION_MANIFEST.csv)
+- Quantitative results: [MODEL_COMPARISON.csv](MODEL_COMPARISON.csv), [PER_IMAGE_RESULTS.csv](PER_IMAGE_RESULTS.csv), [PER_CLASS_RESULTS.csv](PER_CLASS_RESULTS.csv)
+- Failure taxonomy & case studies: [FAILURE_ANALYSIS.md](FAILURE_ANALYSIS.md)
+- Visual panels & charts: [VISUAL_COMPARISONS/](VISUAL_COMPARISONS)
+- Scripts: [download_assets.py](scripts/download_assets.py), [prepare_dataset.py](scripts/prepare_dataset.py), [run_model.py](scripts/run_model.py), [evaluate_results.py](scripts/evaluate_results.py), [generate_visuals.py](scripts/generate_visuals.py), [common_metrics.py](scripts/common_metrics.py)
 
 ---
 
@@ -62,7 +62,7 @@ All quantitative numbers reported in Sections 5–10 below come **exclusively fr
 ### 3.1 Verified Source Matching
 Ground-truth segmentation evaluation used the **ImageNet-S (`ImageNetS919`) validation set** ([repo](https://github.com/LUSSeg/ImageNet-S), commit `b2312ba7`) paired with **ILSVRC2012 validation images** (`data/ILSVRC2012_img_val.tar`, sequentially verified `50,000` JPEGs) and **ILSVRC2012 PASCAL VOC bounding-box XMLs**. Note that ImageNet-S encodes ground-truth class IDs inside lossless PNG pixels via `class_id = R + G * 256` (`0` = background, `1..919` = ImageNet-S class IDs, `1000` = ignore).
 
-Using [scripts/prepare_dataset.py](file:///c:/Users/Aashutosh%20Raj/Desktop/test%20research/scripts/prepare_dataset.py), every image in the `12,419`-image ImageNet-S validation split underwent strict 5-way validation (Image ID stem <-> WordNet ID folder label <-> ImageNet classification label <-> XML bounding-box `<name>` WNID <-> ImageNet-S pixel `class_id`):
+Using [scripts/prepare_dataset.py](scripts/prepare_dataset.py), every image in the `12,419`-image ImageNet-S validation split underwent strict 5-way validation (Image ID stem <-> WordNet ID folder label <-> ImageNet classification label <-> XML bounding-box `<name>` WNID <-> ImageNet-S pixel `class_id`):
 
 | Audit Category | Count | Share of `12,419` | Disposition |
 |---|---:|---:|---|
@@ -74,7 +74,7 @@ Using [scripts/prepare_dataset.py](file:///c:/Users/Aashutosh%20Raj/Desktop/test
 | **Verified valid matched pool** | **`7,956`** | **`64.06%`** | **673 distinct WordNet classes** |
 
 ### 3.2 Stratified Evaluation Manifest (`n = 2,000`)
-From the `7,956` verified images across `673` WNIDs, deterministic stratified sampling (`seed = 42`) built [EVALUATION_MANIFEST.csv](file:///c:/Users/Aashutosh%20Raj/Desktop/test%20research/EVALUATION_MANIFEST.csv) preserving **all `673` verified classes** and deliberately enriching every challenging condition:
+From the `7,956` verified images across `673` WNIDs, deterministic stratified sampling (`seed = 42`) built [EVALUATION_MANIFEST.csv](EVALUATION_MANIFEST.csv) preserving **all `673` verified classes** and deliberately enriching every challenging condition:
 - **Evaluated images**: `2,000` across `673` classes (`100%` class coverage of the matched pool).
 - **Target bounding boxes**: `3,352` total boxes (`1,424` single-box images, `576` multi-box images up to `16` boxes per image).
 - **Spatial dimensions & coverage**: Width `[80, 3264]` (median `500 px`), Height `[65, 3072]` (median `375 px`), GT foreground area ratio `[0.00012, 0.9982]` (median `17.54%`, mean `23.72%`).
@@ -90,13 +90,13 @@ For all 2,000 manifest images and all 11 models:
 3. Images containing `K >= 2` target boxes (`576` images) segmented each box independently and merged per-instance binary masks via pixel-wise **logical OR**.
 4. Where a model supported multi-mask ambiguity without fused HQ tokens (`EfficientViT-SAM-XL1` with `multimask_output=True`, and PCS detector modes outputting multiple box/mask proposals), selection used model-internal predicted IoU / score (`argmax(iou_predictions)` or `score * (0.1 + box_IoU(pred_box, prompt_box))`). All other interactive SAM predictors used their official single-mask box mode (`multimask_output=False`, or `dynamic_multimask_via_stability=True` in SAM 2 / 2.1).
 5. **Output compliance**: Binary masks (`uint8 {0, 1}`) and foreground extractions (original uint8 RGB pixel values preserved bit-for-bit on predicted foreground with background set to zero) were saved as lossless PNGs at original resolution and verified across all 22,000 outputs during evaluation.
-6. **Hardware & Environment**: Windows 11 (`10.0.26200-SP0`), `Intel(R) Xeon(R) w7-2595X` (26 cores / 52 logical processors), single `NVIDIA RTX 4000 Ada Generation` (19.99 GB VRAM), Python `3.12.10`, PyTorch `2.10.0+cu128`, seed `42`. Full settings reside in [CONFIG.yaml](file:///c:/Users/Aashutosh%20Raj/Desktop/test%20research/CONFIG.yaml).
+6. **Hardware & Environment**: Windows 11 (`10.0.26200-SP0`), `Intel(R) Xeon(R) w7-2595X` (26 cores / 52 logical processors), single `NVIDIA RTX 4000 Ada Generation` (19.99 GB VRAM), Python `3.12.10`, PyTorch `2.10.0+cu128`, seed `42`. Full settings reside in [CONFIG.yaml](CONFIG.yaml).
 
 ---
 
 ## 5. Quantitative Evaluation Results
 
-All values below are direct outputs from [MODEL_COMPARISON.csv](file:///c:/Users/Aashutosh%20Raj/Desktop/test%20research/MODEL_COMPARISON.csv) over identical `N = 2,000` images (`673` classes, `error_count = 0`). Arrows indicate desired direction (`^` higher is better, `v` lower is better).
+All values below are direct outputs from [MODEL_COMPARISON.csv](MODEL_COMPARISON.csv) over identical `N = 2,000` images (`673` classes, `error_count = 0`). Arrows indicate desired direction (`^` higher is better, `v` lower is better).
 
 ### 5.1 Primary Comparison Table (Section 9 Format + Key Secondary Columns)
 
@@ -132,13 +132,13 @@ All values below are direct outputs from [MODEL_COMPARISON.csv](file:///c:/Users
 
 *\*SAM 3 (PVS)'s 0.10% empty_or_error reflects 2 near-full-frame images (`fg_ratio > 0.997`) where the predicted mask filled `100%` (`IoU > 0.997`), not empty failures.*
 
-Visual charts summarizing these trends are saved in [summary_model_comparison.png](file:///c:/Users/Aashutosh%20Raj/Desktop/test%20research/VISUAL_COMPARISONS/summary_model_comparison.png) and [summary_accuracy_vs_latency.png](file:///c:/Users/Aashutosh%20Raj/Desktop/test%20research/VISUAL_COMPARISONS/summary_accuracy_vs_latency.png).
+Visual charts summarizing these trends are saved in [summary_model_comparison.png](VISUAL_COMPARISONS/summary_model_comparison.png) and [summary_accuracy_vs_latency.png](VISUAL_COMPARISONS/summary_accuracy_vs_latency.png).
 
 ---
 
 ## 6. Statistical Significance Testing (Paired Bootstrap `n_boot = 2,000`)
 
-Paired bootstrap resampling (`seed = 42`, `alpha = 0.05`, two-sided p-value) across all `N = 2,000` paired image scores ([PAIRED_BOOTSTRAP_CIS.csv](file:///c:/Users/Aashutosh%20Raj/Desktop/test%20research/outputs/analysis/PAIRED_BOOTSTRAP_CIS.csv)) establishes that **`HQ-SAM 2` is statistically superior to every other model on mIoU and Boundary IoU**:
+Paired bootstrap resampling (`seed = 42`, `alpha = 0.05`, two-sided p-value) across all `N = 2,000` paired image scores ([PAIRED_BOOTSTRAP_CIS.csv](outputs/analysis/PAIRED_BOOTSTRAP_CIS.csv)) establishes that **`HQ-SAM 2` is statistically superior to every other model on mIoU and Boundary IoU**:
 
 | Paired Comparison (`A` minus `B`) | `Delta mIoU` [95% CI] (`p`) | `Delta Dice` [95% CI] (`p`) | `Delta Boundary IoU` [95% CI] (`p`) | `Delta FG Loss` [95% CI] (`p`) | `Delta BG Leakage` [95% CI] (`p`) |
 |---|---|---|---|---|---|
@@ -153,7 +153,7 @@ Paired bootstrap resampling (`seed = 42`, `alpha = 0.05`, two-sided p-value) acr
 | **HQ-SAM 2** vs. **SAM 3.1 (PCS)** | **+0.0532** [+0.0459, +0.0609] (`p=0.000`) | **+0.0474** [+0.0402, +0.0550] (`p=0.000`) | **+0.0723** [+0.0661, +0.0789] (`p=0.000`) | **-0.0661** [-0.0741, -0.0583] (`p=0.000`) | +0.0085 [+0.0056, +0.0114] (`p=0.000`) |
 | **HQ-SAM 2** vs. **SAM 3.1 (PVS)** | **+0.0038** [+0.0004, +0.0077] (`p=0.030`) | +0.0026 [-0.0006, +0.0062] (`p=0.114`) | **+0.0269** [+0.0232, +0.0308] (`p=0.000`) | **-0.0073** [-0.0115, -0.0032] (`p=0.000`) | +0.0004 [-0.0026, +0.0031] (`p=0.746`) |
 
-Additional critical generational comparisons from [PAIRED_BOOTSTRAP_CIS.csv](file:///c:/Users/Aashutosh%20Raj/Desktop/test%20research/outputs/analysis/PAIRED_BOOTSTRAP_CIS.csv):
+Additional critical generational comparisons from [PAIRED_BOOTSTRAP_CIS.csv](outputs/analysis/PAIRED_BOOTSTRAP_CIS.csv):
 - **HQ-SAM vs. SAM ViT-H**: `+0.0143` mIoU (`p = 0.000`), `+0.0175` B-IoU (`p = 0.000`), `-0.0193` FG Loss (`p = 0.000`), `-0.0084` BG Leakage (`p = 0.000`).
 - **SAM 2.1 Large vs. SAM 2 Large**: `+0.0015` mIoU (`p = 0.255`, not significant), `+0.00001` B-IoU (`p = 0.988`), though lower FG Loss (`-0.0040`, `p = 0.009`) traded for slightly higher BG Leakage (`+0.0021`, `p = 0.002`).
 - **SAM 3.1 (PVS) vs. SAM 3 (PVS)**: `+0.0032` mIoU (`p = 0.003`), `-0.0053` FG Loss (`p = 0.000`), **but `-0.0129` lower Boundary IoU** (`p = 0.000`) and `-0.0092` lower Boundary F1 (`p = 0.000`); BG Leakage difference negligible (`+0.0002`, `p = 0.868`).
@@ -164,7 +164,7 @@ Additional critical generational comparisons from [PAIRED_BOOTSTRAP_CIS.csv](fil
 
 ## 7. Per-Class Performance & Consistency Across 673 Categories
 
-From [PER_CLASS_RESULTS.csv](file:///c:/Users/Aashutosh%20Raj/Desktop/test%20research/PER_CLASS_RESULTS.csv) across all 673 evaluated WordNet classes:
+From [PER_CLASS_RESULTS.csv](PER_CLASS_RESULTS.csv) across all 673 evaluated WordNet classes:
 
 | Model | Class-Balanced mIoU (`^`) | Cross-Class SD (`v`) | Median Class mIoU (`^`) | Class IQR (`Q25–Q75`) | Classes `>= 0.80` (`^`) | Classes `< 0.50` (`v`) | Mean Class Failure Rate (`v`) |
 |---|---:|---:|---:|---|---:|---:|---:|
@@ -181,13 +181,13 @@ From [PER_CLASS_RESULTS.csv](file:///c:/Users/Aashutosh%20Raj/Desktop/test%20res
 | **SAM 3.1 (PVS)** | 0.8404 | **0.1350** | 0.8876 | 0.7867–0.9368 (0.1501) | 72.36% | 3.57% | **7.23%** |
 
 - **Top easiest categories (`n >= 3` images) for `HQ-SAM 2`**: `brain coral` (`0.9770`), `chambered nautilus` (`0.9760`), `great grey owl` (`0.9700`), `giant panda` (`0.9688`), `Border terrier` (`0.9678`), `Arctic fox` (`0.9678`), `Chihuahua` (`0.9675`), `loudspeaker` (`0.9675`), `Persian cat` (`0.9672`), and `chiton` (`0.9668`)—all `0%` failure rate.
-- **Hardest categories (`n >= 3`)**: `maypole` (`0.2711`), `oxcart` (`0.2985`), `knot` (`0.3472`), `swing` (`0.3728`), `prison` (`0.3995`), `hermit crab` (`0.4080`), `ski` (`0.4464`), `organ` (`0.4482`), and `four-poster` (`0.4504`), where slender bars/ropes or part-vs-whole box overlaps dominate (detailed in [FAILURE_ANALYSIS.md](file:///c:/Users/Aashutosh%20Raj/Desktop/test%20research/FAILURE_ANALYSIS.md)).
+- **Hardest categories (`n >= 3`)**: `maypole` (`0.2711`), `oxcart` (`0.2985`), `knot` (`0.3472`), `swing` (`0.3728`), `prison` (`0.3995`), `hermit crab` (`0.4080`), `ski` (`0.4464`), `organ` (`0.4482`), and `four-poster` (`0.4504`), where slender bars/ropes or part-vs-whole box overlaps dominate (detailed in [FAILURE_ANALYSIS.md](FAILURE_ANALYSIS.md)).
 
 ---
 
 ## 8. Difficult-Case Evaluation (All 11 Challenge Subsets)
 
-Full metrics across all 11 subsets are archived in [DIFFICULT_CASE_COMPARISON.csv](file:///c:/Users/Aashutosh%20Raj/Desktop/test%20research/outputs/analysis/DIFFICULT_CASE_COMPARISON.csv) and visualized in [summary_difficult_cases_heatmap.png](file:///c:/Users/Aashutosh%20Raj/Desktop/test%20research/VISUAL_COMPARISONS/summary_difficult_cases_heatmap.png). Below is Mean IoU (`mIoU`) across every subset (exact failure rates and Boundary IoUs appear in [FAILURE_ANALYSIS.md](file:///c:/Users/Aashutosh%20Raj/Desktop/test%20research/FAILURE_ANALYSIS.md)):
+Full metrics across all 11 subsets are archived in [DIFFICULT_CASE_COMPARISON.csv](outputs/analysis/DIFFICULT_CASE_COMPARISON.csv) and visualized in [summary_difficult_cases_heatmap.png](VISUAL_COMPARISONS/summary_difficult_cases_heatmap.png). Below is Mean IoU (`mIoU`) across every subset (exact failure rates and Boundary IoUs appear in [FAILURE_ANALYSIS.md](FAILURE_ANALYSIS.md)):
 
 | Subset | `n` | GrabCut | SAM 1 | HQ-SAM | SAM 2 L | SAM 2.1 L | HQ-SAM 2 | EffViT-XL1 | SAM 3 PVS | SAM 3 PCS | SAM 3.1 PCS | SAM 3.1 PVS |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -209,19 +209,19 @@ Full metrics across all 11 subsets are archived in [DIFFICULT_CASE_COMPARISON.cs
 
 ## 9. Qualitative Visual Comparisons (Random, Difficult & Failure Examples)
 
-All 26 side-by-side panels (`Original Image`, `BBox Prompt`, `GT Mask`, `GT Extracted FG`, predicted binary masks, extracted foregrounds, and `TP Green / FN Red / FP Blue` error overlays) are stored in [VISUAL_COMPARISONS/](file:///c:/Users/Aashutosh%20Raj/Desktop/test%20research/VISUAL_COMPARISONS). Highlights verified by direct visual inspection:
+All 26 side-by-side panels (`Original Image`, `BBox Prompt`, `GT Mask`, `GT Extracted FG`, predicted binary masks, extracted foregrounds, and `TP Green / FN Red / FP Blue` error overlays) are stored in [VISUAL_COMPARISONS/](VISUAL_COMPARISONS). Highlights verified by direct visual inspection:
 
 - **Representative random examples (`random_01`–`random_06`)**:
-  - [random_02_ILSVRC2012_val_00031272.png](file:///c:/Users/Aashutosh%20Raj/Desktop/test%20research/VISUAL_COMPARISONS/random_02_ILSVRC2012_val_00031272.png) (`organ`, 6 boxes, `FG=88.2%`): `HQ-SAM 2` achieves `0.9807 IoU / 0.7821 B-IoU` (`FGLoss=0.46%`), whereas `SAM 3 (PCS)` suffers heavy interior perforation (`0.7704 IoU`, `FGLoss=22.90%`, `B-IoU=0.0959`) and `GrabCut` leaks background across walls/shadows (`BGLeak=68.39%`).
-  - [random_04_ILSVRC2012_val_00030621.png](file:///c:/Users/Aashutosh%20Raj/Desktop/test%20research/VISUAL_COMPARISONS/random_04_ILSVRC2012_val_00030621.png) (`ski`, 2 boxes, `FG=0.8%`): Tiny snow-on-snow skis cause `10/11` models to drop below `0.50` IoU (spilling onto adjacent ski boots or losing tips; `SAM 3.1 PCS` drops `68.1%`), with `SAM 2 Large` (`0.6562 IoU`) isolating the blades most cleanly.
-  - [random_01_ILSVRC2012_val_00047074.png](file:///c:/Users/Aashutosh%20Raj/Desktop/test%20research/VISUAL_COMPARISONS/random_01_ILSVRC2012_val_00047074.png) (`four-poster`, `FG=3.1%`): `HQ-SAM 2` (`FGLoss=11.5%`) and `SAM 3.1 (PVS)` (`14.4%`) retain delicate wooden bedposts that `SAM ViT-H` (`99.3%` FGLoss) and `EfficientViT` (`98.2%`) lose entirely, though all PVS models include the non-target bed mattress enclosed by the bed box.
+  - [random_02_ILSVRC2012_val_00031272.png](VISUAL_COMPARISONS/random_02_ILSVRC2012_val_00031272.png) (`organ`, 6 boxes, `FG=88.2%`): `HQ-SAM 2` achieves `0.9807 IoU / 0.7821 B-IoU` (`FGLoss=0.46%`), whereas `SAM 3 (PCS)` suffers heavy interior perforation (`0.7704 IoU`, `FGLoss=22.90%`, `B-IoU=0.0959`) and `GrabCut` leaks background across walls/shadows (`BGLeak=68.39%`).
+  - [random_04_ILSVRC2012_val_00030621.png](VISUAL_COMPARISONS/random_04_ILSVRC2012_val_00030621.png) (`ski`, 2 boxes, `FG=0.8%`): Tiny snow-on-snow skis cause `10/11` models to drop below `0.50` IoU (spilling onto adjacent ski boots or losing tips; `SAM 3.1 PCS` drops `68.1%`), with `SAM 2 Large` (`0.6562 IoU`) isolating the blades most cleanly.
+  - [random_01_ILSVRC2012_val_00047074.png](VISUAL_COMPARISONS/random_01_ILSVRC2012_val_00047074.png) (`four-poster`, `FG=3.1%`): `HQ-SAM 2` (`FGLoss=11.5%`) and `SAM 3.1 (PVS)` (`14.4%`) retain delicate wooden bedposts that `SAM ViT-H` (`99.3%` FGLoss) and `EfficientViT` (`98.2%`) lose entirely, though all PVS models include the non-target bed mattress enclosed by the bed box.
 - **Difficult-case comparisons (`difficult_*`)**:
-  - [difficult_camouflaged_ILSVRC2012_val_00022185.png](file:///c:/Users/Aashutosh%20Raj/Desktop/test%20research/VISUAL_COMPARISONS/difficult_camouflaged_ILSVRC2012_val_00022185.png) (`ram`, `FG=82.9%`): `GrabCut` loses half the dark/grey animal (`IoU=0.4173`), while `HQ-SAM 2` (`0.9661`), `SAM 3 (PVS)` (`0.9669`), and `SAM 3.1 (PVS)` (`0.9677`) trace fleece contours accurately.
-  - [difficult_multi_category_ILSVRC2012_val_00044162.png](file:///c:/Users/Aashutosh%20Raj/Desktop/test%20research/VISUAL_COMPARISONS/difficult_multi_category_ILSVRC2012_val_00044162.png) (`radiator` behind orange cat): `HQ-SAM` absorbs the cat (`IoU=0.4411`) and `SAM 3.1 (PCS)` loses most slats (`IoU=0.2426`), whereas `EfficientViT-SAM-XL1` (`0.9274`) and `SAM 3 (PCS)` (`0.8981`) cleanly mask only the radiator behind the cat.
-  - [difficult_large_ILSVRC2012_val_00002577.png](file:///c:/Users/Aashutosh%20Raj/Desktop/test%20research/VISUAL_COMPARISONS/difficult_large_ILSVRC2012_val_00002577.png) (`loudspeaker`, 7 boxes): All interactive models score `0.934–0.951 IoU` (`HQ-SAM 2` highest B-IoU `0.7620`), while `SAM 3 (PCS)` drops the large dark central subwoofer (`IoU=0.4495`, `FGLoss=55.0%`).
-  - [difficult_small_ILSVRC2012_val_00028560.png](file:///c:/Users/Aashutosh%20Raj/Desktop/test%20research/VISUAL_COMPARISONS/difficult_small_ILSVRC2012_val_00028560.png) (`wok`, 2 boxes): `SAM 3.1 (PCS)` achieves `0.8226 IoU / 0.46% BGLeak`, avoiding smoke/flame artifacts that degrade `HQ-SAM 2` (`0.4464 IoU`, `4.79%` BGLeak).
+  - [difficult_camouflaged_ILSVRC2012_val_00022185.png](VISUAL_COMPARISONS/difficult_camouflaged_ILSVRC2012_val_00022185.png) (`ram`, `FG=82.9%`): `GrabCut` loses half the dark/grey animal (`IoU=0.4173`), while `HQ-SAM 2` (`0.9661`), `SAM 3 (PVS)` (`0.9669`), and `SAM 3.1 (PVS)` (`0.9677`) trace fleece contours accurately.
+  - [difficult_multi_category_ILSVRC2012_val_00044162.png](VISUAL_COMPARISONS/difficult_multi_category_ILSVRC2012_val_00044162.png) (`radiator` behind orange cat): `HQ-SAM` absorbs the cat (`IoU=0.4411`) and `SAM 3.1 (PCS)` loses most slats (`IoU=0.2426`), whereas `EfficientViT-SAM-XL1` (`0.9274`) and `SAM 3 (PCS)` (`0.8981`) cleanly mask only the radiator behind the cat.
+  - [difficult_large_ILSVRC2012_val_00002577.png](VISUAL_COMPARISONS/difficult_large_ILSVRC2012_val_00002577.png) (`loudspeaker`, 7 boxes): All interactive models score `0.934–0.951 IoU` (`HQ-SAM 2` highest B-IoU `0.7620`), while `SAM 3 (PCS)` drops the large dark central subwoofer (`IoU=0.4495`, `FGLoss=55.0%`).
+  - [difficult_small_ILSVRC2012_val_00028560.png](VISUAL_COMPARISONS/difficult_small_ILSVRC2012_val_00028560.png) (`wok`, 2 boxes): `SAM 3.1 (PCS)` achieves `0.8226 IoU / 0.46% BGLeak`, avoiding smoke/flame artifacts that degrade `HQ-SAM 2` (`0.4464 IoU`, `4.79%` BGLeak).
 - **Worst-case failures (`failure_01`–`failure_06`)**:
-  - Primarily driven by genuine ImageNet box-vs-semantic GT conflicts ([oxcart](file:///c:/Users/Aashutosh%20Raj/Desktop/test%20research/VISUAL_COMPARISONS/failure_01_hq_sam2_ILSVRC2012_val_00011705.png), [viaduct](file:///c:/Users/Aashutosh%20Raj/Desktop/test%20research/VISUAL_COMPARISONS/failure_02_hq_sam2_ILSVRC2012_val_00009733.png), [spotlight](file:///c:/Users/Aashutosh%20Raj/Desktop/test%20research/VISUAL_COMPARISONS/failure_03_hq_sam2_ILSVRC2012_val_00039549.png), [orange](file:///c:/Users/Aashutosh%20Raj/Desktop/test%20research/VISUAL_COMPARISONS/failure_05_hq_sam2_ILSVRC2012_val_00029447.png), [maypole](file:///c:/Users/Aashutosh%20Raj/Desktop/test%20research/VISUAL_COMPARISONS/failure_06_hq_sam2_ILSVRC2012_val_00028476.png)) and front-layer guardrail occlusion in [rapeseed](file:///c:/Users/Aashutosh%20Raj/Desktop/test%20research/VISUAL_COMPARISONS/failure_04_hq_sam2_ILSVRC2012_val_00003137.png) (`IoU=0.000–0.004` across all PVS/SAM1/SAM2 models vs. `0.6461` for `SAM 3 (PCS)`).
+  - Primarily driven by genuine ImageNet box-vs-semantic GT conflicts ([oxcart](VISUAL_COMPARISONS/failure_01_hq_sam2_ILSVRC2012_val_00011705.png), [viaduct](VISUAL_COMPARISONS/failure_02_hq_sam2_ILSVRC2012_val_00009733.png), [spotlight](VISUAL_COMPARISONS/failure_03_hq_sam2_ILSVRC2012_val_00039549.png), [orange](VISUAL_COMPARISONS/failure_05_hq_sam2_ILSVRC2012_val_00029447.png), [maypole](VISUAL_COMPARISONS/failure_06_hq_sam2_ILSVRC2012_val_00028476.png)) and front-layer guardrail occlusion in [rapeseed](VISUAL_COMPARISONS/failure_04_hq_sam2_ILSVRC2012_val_00003137.png) (`IoU=0.000–0.004` across all PVS/SAM1/SAM2 models vs. `0.6461` for `SAM 3 (PCS)`).
 
 ---
 
@@ -251,7 +251,7 @@ All 26 side-by-side panels (`Original Image`, `BBox Prompt`, `GT Mask`, `GT Extr
    - Using its tracker **PVS** box-corner mode, **`SAM 3.1 (PVS)` (`0.8261 mIoU`) does outperform `SAM 3 (PVS)` (`0.8229`), `SAM 2.1 Large` (`0.8185`), `HQ-SAM` (`0.8161`), and `SAM ViT-H` (`0.8018`)**, and reaches the lowest overall failure rate (`8.45%`), yet **still trails `HQ-SAM 2` (`0.8299 mIoU`, `0.6827 B-IoU`)** while consuming `4.86x` more compute time and `3.61x` more GPU memory.
 
 7. **Is the performance difference statistically meaningful?**
-   **Yes.** Using 2,000-image paired bootstrap resampling (`n_boot = 2,000`), **`HQ-SAM 2`'s superiority is statistically significant (`p <= 0.030`) over every evaluated model** in mIoU (`+0.0038` over `SAM 3.1 (PVS)`, `p = 0.030`; `+0.0069` over `SAM 3 (PVS)`, `p = 0.000`; `+0.0113` over `SAM 2.1 Large`, `p = 0.000`; `+0.0281` over `SAM ViT-H`, `p = 0.000`; `+0.2434` over `GrabCut`, `p = 0.000`) and highly significant (`p = 0.000`) over every model in **Boundary IoU** (`+0.0139` to `+0.3175`) and **FG loss reduction** (except `EfficientViT-SAM-XL1` on FG loss alone, `p = 0.064`). All `p`-values and 95% CIs are documented in [PAIRED_BOOTSTRAP_CIS.csv](file:///c:/Users/Aashutosh%20Raj/Desktop/test%20research/outputs/analysis/PAIRED_BOOTSTRAP_CIS.csv).
+   **Yes.** Using 2,000-image paired bootstrap resampling (`n_boot = 2,000`), **`HQ-SAM 2`'s superiority is statistically significant (`p <= 0.030`) over every evaluated model** in mIoU (`+0.0038` over `SAM 3.1 (PVS)`, `p = 0.030`; `+0.0069` over `SAM 3 (PVS)`, `p = 0.000`; `+0.0113` over `SAM 2.1 Large`, `p = 0.000`; `+0.0281` over `SAM ViT-H`, `p = 0.000`; `+0.2434` over `GrabCut`, `p = 0.000`) and highly significant (`p = 0.000`) over every model in **Boundary IoU** (`+0.0139` to `+0.3175`) and **FG loss reduction** (except `EfficientViT-SAM-XL1` on FG loss alone, `p = 0.064`). All `p`-values and 95% CIs are documented in [PAIRED_BOOTSTRAP_CIS.csv](outputs/analysis/PAIRED_BOOTSTRAP_CIS.csv).
 
 8. **Which model should be selected for large-scale ImageNet foreground extraction?**
    **Select `HQ-SAM 2` (`sam2.1_hq_hiera_large.pt`)** as the primary segmentation extractor for large-scale ImageNet dataset preprocessing:

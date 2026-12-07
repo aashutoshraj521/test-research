@@ -1,0 +1,24 @@
+# Experimental status
+
+Updated 2026-12-07. Documentation setup complete. No current or ongoing experiment identified. No experiments were run during setup.
+
+## Completed studies and measured findings
+
+See the [evidence index](EXPERIMENT_INDEX.md) for each report, CSV, script and visual directory. Results below come from saved evaluations.
+
+| Study | Finding | Evidence commit |
+|---|---|---|
+| [SAM benchmark](../SAM_BENCHMARK_REPORT.md) | Across 2,000 images and 673 classes, HQ-SAM 2 led 11 methods with 0.8299 mean IoU and 0.6827 boundary IoU. Failure rate was 8.85%. | [bdc05f6](https://github.com/aashutoshraj521/test-research/commit/bdc05f6) |
+| [Instance verification](../INSTANCE_BENCHMARK_REPORT.md) | On 153 verified masks from 128 images, HQ-SAM 2 scored 0.8552 mean IoU versus 0.8458 for SAM 3.1 PVS. Paired difference 0.0094 (95% CI 0.0025 to 0.0183). | bdc05f6 |
+| [Boundary preservation](../BOUNDARY_PRESERVATION_REPORT.md) | Two-pixel dilation reduced verified mean IoU by 0.02945 (95% CI -0.04079 to -0.01885). Zero pixels performed best among fixed radii. | [78cef89](https://github.com/aashutoshraj521/test-research/commit/78cef89) |
+| [Connected components](../CONNECTED_COMPONENT_REPORT.md) | 783 of 2,352 masks had multiple components. Largest-only filtering discarded 12,034 genuine foreground pixels on verified masks. | 78cef89 |
+| [DINOv2 calibration](../SIMILARITY_THRESHOLD_ANALYSIS.csv) | At cosine threshold 0.300, 88 held-out labels yielded 92% recall, 59.74% precision and 81.58% false acceptance. | 78cef89 |
+| [Combined preprocessing](../COMBINED_PREPROCESSING_COMPARISON.csv) | Verified mean IoU was 0.855220 raw, 0.855295 filtered without dilation and 0.857098 filtered with adaptive dilation. Neither gain over raw was significant (p = 0.535 and 0.237). | 78cef89 |
+
+## Failures and limits
+
+[Thin structures and annotation mismatches](../FAILURE_ANALYSIS.md) complicate scoring. The 2,145 valid Tier-2 boxes use approximate references. They cannot substitute for verified masks. Fixed dilation added background, especially on small objects. Largest-only filtering lost occluded parts, and similarity was unreliable on tiny fragments. See [component failures](../COMPONENT_FILTERING_FAILURES.csv) and [visual examples](../COMPONENT_VISUAL_COMPARISONS/). These studies measure extraction quality. Downstream OSR performance remains unknown.
+
+## Pending review
+
+ChatGPT should independently review the [pipeline proposal](../PREPROCESSING_RECOMMENDATION.md) and [archive proposal](../MASTER_DATASET_SPEC.md). Researcher approval remains pending here for HQ-SAM 2, masked DINOv2 filtering at 0.300 without dilation (C2+D0), optional adaptive dilation and retention of raw variants. Review the high false acceptance rate and uncertain gains over raw masks before adoption. Keep full extraction, compositing, training, maximum-logit scoring and OSR evaluation on hold pending sign-off.
