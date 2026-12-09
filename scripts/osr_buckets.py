@@ -88,3 +88,56 @@ def fit(training, k, *, alignment, minimum, maximum, area, tolerance, grid=None,
                 if all(assigned.count(b) >= population for b in boxes):
                     yield fmean(waste(s,b) for s,b in zip(sizes,assigned)), n, boxes
     return load(json.dumps(["grid", min(options())[2]]))
+
+
+def batches(sizes, model, batch, epoch):
+    """Indices address the unchanged identity table. None selects ordered evaluation."""
+    import hashlib
+    import random
+    if batch < 1:
+        raise ValueError("Invalid batch")
+    key = json.dumps([42,"bucket","","","",epoch,""], separators=(",",":")).encode()
+    rng = random.Random(int.from_bytes(hashlib.sha256(key).digest()[:4],"big"))
+    groups = {}
+    for i, s in enumerate(sizes):
+        groups.setdefault(choose(s,model), []).append(i)
+    result = []
+    for box, ids in sorted(groups.items()):
+        if epoch is not None:
+            rng.shuffle(ids)
+        result.extend((box,ids[i:i+batch]) for i in range(0,len(ids),batch))
+    if epoch is not None:
+        rng.shuffle(result)
+    return result
+
+
+def report(sizes, model, batch, patch, masks=None):
+    import numpy as np
+    from PIL import Image
+    if not sizes or patch < 1 or (masks is not None and len(masks)!=len(sizes)):
+        raise ValueError("Invalid cohort")
+    plan = batches(sizes, model, batch, None)
+    pads, scales, pixels, external, tokens, fg = [], [], 0, 0, 0, 0
+    population = {str(b):0 for b in model[1]}
+    for box, ids in plan:
+        population[str(box)] += len(ids)
+        for i in ids:
+            size = sizes[i]
+            dims = footprint(size,box)
+            pads.append(waste(size,box))
+            scales.append(min(b/n for b,n in zip(box,size)))
+            pixels += math.prod(box)
+            external += math.prod(box)-math.prod(dims)
+            tokens += math.prod(math.ceil(n/patch) for n in box)
+            if masks is not None:
+                m = masks[i]
+                if m.shape != size[::-1] or m.dtype != np.bool_:
+                    raise ValueError("Bad mask")
+                fg += int(np.asarray(Image.fromarray(m).resize(dims,Image.Resampling.NEAREST)).sum())
+    return dict(mean=fmean(pads), aggregate=external/pixels, p50_p95=np.percentile(pads,[50,95]).tolist(),
+                scales=sorted(scales), pixels=pixels, external=external, footprint=pixels-external,
+                foreground=fg if masks is not None else None, occupancy=fg/pixels if masks is not None else None,
+                internal=pixels-external-fg if masks is not None else None,
+                background=pixels-fg if masks is not None else None, tokens=tokens, buckets=len(population),
+                population=population, partial=sum(len(ids)<batch for _,ids in plan),
+                utilization=len(sizes)/(len(plan)*batch))

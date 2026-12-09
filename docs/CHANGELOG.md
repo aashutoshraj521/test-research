@@ -8,3 +8,4 @@ Added permanent instructions, [status](PROJECT_STATUS.md), [evidence index](EXPE
 
 - [78cef89](https://github.com/aashutoshraj521/test-research/commit/78cef89) added boundary, component, threshold and combined studies plus dataset design proposals.
 - [bdc05f6](https://github.com/aashutoshraj521/test-research/commit/bdc05f6) added the SAM benchmark and instance verification.
+2026-12-09 Phase A synthetic geometry checks and batch accounting. See docs/EXPERIMENT_INDEX.md.

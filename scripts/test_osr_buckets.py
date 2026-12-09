@@ -23,3 +23,22 @@ class Buckets(unittest.TestCase):
         self.assertEqual(waste((8,2),choose((8,2),models()[1])),0)
         with self.assertRaises(ValueError):
             fit([("validation",(4,4))],**CONFIG)
+
+    def test_batches(self):
+        from osr_buckets import batches, report
+        for model in models():
+            plan = batches(SIZES,model,2,3)
+            self.assertEqual(plan,batches(SIZES,model,2,3))
+            self.assertNotEqual(plan,batches(SIZES,model,2,4))
+            self.assertEqual(sorted(i for b,ids in plan for i in ids),list(range(7)))
+            self.assertTrue(all(choose(SIZES[i],model)==b for b,ids in plan for i in ids))
+        stats = report([(4,4),(8,2)],("grid",((4,4),(8,4))),2,2)
+        self.assertAlmostEqual(stats["mean"],.25)
+        self.assertAlmostEqual(stats["aggregate"],1/3)
+
+
+if __name__ == "__main__":
+    import numpy as np
+    from osr_buckets import report
+    masks = [np.indices((h,w))[1]%2==0 for w,h in SIZES]
+    print(json.dumps([report(SIZES,m,2,2,masks) for m in [("grid",((4,4),)),*models()]],indent=2))

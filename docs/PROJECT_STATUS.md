@@ -24,3 +24,6 @@ See the [evidence index](EXPERIMENT_INDEX.md) for each report, CSV, script and v
 ChatGPT should independently review the [pipeline proposal](../PREPROCESSING_RECOMMENDATION.md) and [archive proposal](../MASTER_DATASET_SPEC.md). Researcher approval remains pending here for HQ-SAM 2, masked DINOv2 filtering at 0.300 without dilation (C2+D0), optional adaptive dilation and retention of raw variants. Review the high false acceptance rate and uncertain gains over raw masks before adoption. Keep full extraction, compositing, training, maximum-logit scoring and OSR evaluation on hold pending sign-off.
 ### 2026-12-09 Phase A — Prototype frozen log-ratio and grid bucket searches (parent 9e38561)
 Preparation only. No acquisition, production or training. See docs/EXPERIMENT_INDEX.md for evidence and outstanding gates.
+
+### 2026-12-09 Phase A — Measure synthetic padding and retain partial geometry batches (parent 70cc605)
+Preparation only. No acquisition, production or training. See docs/EXPERIMENT_INDEX.md for evidence and outstanding gates.
