@@ -33,3 +33,6 @@ Started on clean experimental main at 985613adb98d2065d02b3c9fd1d7cc543da6f0a8, 
 
 ## 2026-12-10 ViT and VPT architecture
 Implemented fixed-grid timm ViT-B/16 and deep layer prompts, with explicit local checkpoint validation. Six small-tensor model tests passed. Next verify both objectives and run the full-size synthetic pass.
+
+## 2026-12-10 ViPER permutation and objectives
+Five objective tests passed. One full ViT-B/16 CUDA synthetic forward/backward verified 85,895,430 total, 96,774 trainable, 85,798,656 frozen parameters for K=6. Next add guarded configuration and epoch-boundary state.
