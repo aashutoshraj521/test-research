@@ -1,0 +1,101 @@
+{
+  "upstream": "04e293a5eff006e423d1bba711971d40be6fe63f",
+  "sources": {
+    "cifar10": {
+      "archive": "cifar-10-python.tar.gz",
+      "bytes": 170498071,
+      "md5": "c58f30108f718f92721af3b95e74349a",
+      "sha256": "6d958be074577803d12ecdefd02955f39262c83c16fe9348329d7fe0b5c001ce",
+      "class_names": [
+        "airplane",
+        "automobile",
+        "bird",
+        "cat",
+        "deer",
+        "dog",
+        "frog",
+        "horse",
+        "ship",
+        "truck"
+      ],
+      "train": 50000,
+      "evaluation": 10000,
+      "evaluation_partition": "test",
+      "train_per_class": {
+        "6": 5000,
+        "9": 5000,
+        "4": 5000,
+        "1": 5000,
+        "2": 5000,
+        "7": 5000,
+        "8": 5000,
+        "3": 5000,
+        "5": 5000,
+        "0": 5000
+      },
+      "evaluation_per_class": {
+        "3": 1000,
+        "8": 1000,
+        "0": 1000,
+        "6": 1000,
+        "1": 1000,
+        "9": 1000,
+        "5": 1000,
+        "7": 1000,
+        "4": 1000,
+        "2": 1000
+      },
+      "decoded_challenge_images": null
+    }
+  },
+  "cohorts": {
+    "cifar10": [
+      {
+        "trial": 0,
+        "sha256": "5805fd57417dcf75101a915c6edd65fc5fb110efbb117fce676bc50092bbe721",
+        "counts": {
+          "train": 768,
+          "known_test": 6000,
+          "unknown_test": 4000
+        }
+      },
+      {
+        "trial": 1,
+        "sha256": "1e104c4bc5d4807aebe7f5d8000885c815d76c1da5762aaffcf34a83d87b4af3",
+        "counts": {
+          "train": 768,
+          "known_test": 6000,
+          "unknown_test": 4000
+        }
+      },
+      {
+        "trial": 2,
+        "sha256": "10b8c5dfd9cb47f89748f11cc5e14076205322b1710b9a9c6a6ce22bf6209a91",
+        "counts": {
+          "train": 768,
+          "known_test": 6000,
+          "unknown_test": 4000
+        }
+      },
+      {
+        "trial": 3,
+        "sha256": "102a054f5694524b8b538e98faea0d613ffe7a726d105dda08319093c193999a",
+        "counts": {
+          "train": 768,
+          "known_test": 6000,
+          "unknown_test": 4000
+        }
+      },
+      {
+        "trial": 4,
+        "sha256": "85ec38257fa2b0f25a25038abf6e87f44eb79daa8f3e04f48b20818ce7fc0c28",
+        "counts": {
+          "train": 768,
+          "known_test": 6000,
+          "unknown_test": 4000
+        }
+      }
+    ]
+  },
+  "exact_transform_comparisons": 15
+}

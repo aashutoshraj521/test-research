@@ -11,6 +11,7 @@ import pickle
 import tarfile
 from zipfile import ZipFile
 
+import torch
 from torch.utils.data import Dataset
 import numpy as np
 from PIL import Image
@@ -23,6 +24,18 @@ from viper_osr.engine import write_report
 
 BENCHMARKS = {"cifar10": (6, 4), "cifarplus10": (4, 10),
               "cifarplus50": (4, 50), "tinyimagenet": (20, 180)}
+
+
+def required_archives(benchmarks):
+    names = set(benchmarks)
+    required = set()
+    if names & {"cifar10", "cifarplus10", "cifarplus50"}:
+        required.add("cifar-10-python.tar.gz")
+    if names & {"cifarplus10", "cifarplus50"}:
+        required.add("cifar-100-python.tar.gz")
+    if "tinyimagenet" in names:
+        required.add("tiny-imagenet-200.zip")
+    return required
 
 
 def literal_setting(root, file, setting):
@@ -178,17 +191,18 @@ class BenchmarkDataset(Dataset):
     def __len__(self):
         return len(self.rows)
 
-    def __getitem__(self, index):
-        original, label = self.rows[index]
+    def image(self, original):
         image = self.split.images[original]
         if self.split.archive is None:
-            tensor = self.transform(Image.fromarray(image.transpose(1, 2, 0)))
-        else:
-            if self.archive is None:
-                self.archive = ZipFile(self.split.archive)
-            with Image.open(BytesIO(self.archive.read(image))) as decoded:
-                tensor = self.transform(decoded.convert("RGB"))
-        return {"image": tensor, "label": -1 if self.unknown else label,
+            return Image.fromarray(image.transpose(1, 2, 0))
+        if self.archive is None:
+            self.archive = ZipFile(self.split.archive)
+        with Image.open(BytesIO(self.archive.read(image))) as decoded:
+            return decoded.convert("RGB")
+
+    def __getitem__(self, index):
+        original, label = self.rows[index]
+        return {"image": self.transform(self.image(original)), "label": -1 if self.unknown else label,
                 "sample_id": self.split.identity(original), "class_id": self.split.targets[original]}
 
     def __getstate__(self):
@@ -241,29 +255,47 @@ def manifest(dataset):
              "label": -1 if dataset.unknown else label} for index, label in dataset.rows]
 
 
+def verify_transforms(dataset, transform):
+    image = dataset.image(dataset.rows[0][0])
+    with torch.random.fork_rng(devices=[]):
+        torch.random.default_generator.manual_seed(223)
+        expected = transform(image)
+        torch.random.default_generator.manual_seed(223)
+        actual = dataset[0]["image"]
+    if actual.shape != (3, 224, 224) or not actual.isfinite().all():
+        raise ValueError("Benchmark transform produced invalid values")
+    torch.testing.assert_close(actual, expected, rtol=0, atol=0)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archives", type=Path, required=True)
     parser.add_argument("--upstream", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--benchmarks", nargs="+", choices=BENCHMARKS, default=list(BENCHMARKS))
     args = parser.parse_args()
+    torch.set_num_threads(4)
     splits = literal_setting(args.upstream, "split.py", "splits_AUROC")
     stats = literal_setting(args.upstream, "stats.py", "dataset_stats")
+    reference = {}
+    source = reference_source(args.upstream, "datasets/augmentation.py")
+    exec(compile(source, "viper/datasets/augmentation.py", "exec"), reference)
     import yaml
     cap = yaml.safe_load(reference_source(args.upstream, "default_configs.yaml"))["DATASET"]["num_samples_per_class"]
-    data, reports = prepare(args.archives, decode_all=True)
+    benchmarks = list(dict.fromkeys(args.benchmarks))
+    data, reports = prepare(args.archives, decode_all=True, required=required_archives(benchmarks))
     cohort_summary = {}
-    for benchmark in BENCHMARKS:
+    for benchmark in benchmarks:
         cohort_summary[benchmark] = []
         for trial in range(5):
             known, unknown = class_split(splits, benchmark, trial)
             datasets = trial_datasets(data, splits, stats, cap, benchmark, trial)
             cohort = {key: manifest(dataset) for key, dataset in
                       zip(("train", "known_test", "unknown_test"), datasets, strict=True)}
-            for dataset in datasets:
-                row = dataset[0]
-                if row["image"].shape != (3, 224, 224) or not row["image"].isfinite().all():
-                    raise ValueError(f"Invalid preprocessing for {benchmark} trial {trial}")
+            for dataset, transform in zip(datasets, ("train_augmentation", "test_augmentation",
+                                                     "test_augmentation"), strict=True):
+                verify_transforms(dataset, reference[transform](
+                    224, stats[benchmark]["mean"], stats[benchmark]["std"]))
             target = args.output / benchmark / f"trial-{trial:02}.json"
             write_report(target, {"upstream": UPSTREAM, "benchmark": benchmark, "trial": trial,
                                   "known": known, "unknown": unknown, "samples": cohort})
@@ -272,8 +304,9 @@ def main():
             cohort_summary[benchmark].append({"trial": trial, "sha256": digest,
                                               "counts": {name: len(rows) for name, rows in cohort.items()}})
     write_report(args.output / "inventory.json", {"upstream": UPSTREAM, "sources": reports,
-                                                 "cohorts": cohort_summary})
-    print(f"Verified {len(reports)} archives and wrote 20 trial manifests")
+                                                 "cohorts": cohort_summary,
+                                                 "exact_transform_comparisons": 15 * len(benchmarks)})
+    print(f"Verified {len(reports)} archives and wrote {5 * len(benchmarks)} trial manifests")
 
 
 if __name__ == "__main__":

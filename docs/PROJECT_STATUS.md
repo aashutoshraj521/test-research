@@ -62,3 +62,7 @@ Verified paper, upstream revision, resource isolation, and dataset endpoints. Th
 ## 2026-12-10 ViPER numerical equivalence and benchmark tooling
 
 The controlled comparison passed 73 checks per device on CPU and RTX 4000 Ada. The latest suite passed 46 tests in 24.765 s. Added HTTPS archive acquisition, a split and inventory adapter, and a single-trial runner with raw logits and checkpoint recovery. The [numerical report](VIPER_NUMERICAL_EQUIVALENCE.md) has measured errors. The [Table 1 report](VIPER_REPRODUCTION_REPORT.md) retains all trials as pending while archives transfer and the historical checkpoint remains unconfirmed. Source and acquisition planning is at `ce2a3ee`. The experimental branch holds all benchmark work.
+
+## 2026-12-10 Verified CIFAR-10 archive and cohorts
+
+Verified the official archive against its reference MD5, inventoried 60,000 images, saved all five CIFAR-10 OSR trial manifests and matched 15 reference transforms exactly. The [inventory](../results/viper_reproduction/cifar10-inventory.json) records the archive and manifest hashes. Five focused benchmark tests passed in 0.369 s, including ordered range recovery. CIFAR-100 and Tiny-ImageNet transfer and verification continue. CIFAR-10 training remains blocked on historical weight provenance. The numerical equivalence checkpoint is `9aa9679`.

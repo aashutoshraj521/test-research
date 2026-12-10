@@ -43,7 +43,8 @@ The untagged model name does not identify a single artifact across timm versions
 
 ```powershell
 $root = Join-Path $env:LOCALAPPDATA 'OSR-ViPER'
-& .venv/Scripts/python.exe -B -u -m scripts.acquire_viper_benchmarks "$root/archives"
+$ref = Join-Path $root 'reference'
+& .venv/Scripts/python.exe -B -u -m scripts.acquire_viper_benchmarks "$root/archives" --connections 4 --bytes-per-second 1048576
 & .venv/Scripts/python.exe -B -m scripts.viper_benchmark_data --archives "$root/archives" --upstream $ref --output "$root/inventory"
 ```
 
@@ -54,3 +55,9 @@ The runner expects a verified inventory, confirmed pretrained file and trusted S
 ```
 
 Use `--method viper` for the other half of the pair. The runner records raw logits and independently checks AUROC against a rank-based calculation. See the [numerical equivalence report](VIPER_NUMERICAL_EQUIVALENCE.md) for the measurements available before training and the [reproduction report](VIPER_REPRODUCTION_REPORT.md) for Table 1 status.
+
+## CIFAR-10 acquisition milestone
+
+Resumed a 75,243,520-byte partial with up to four in-flight 4 MiB ranges and a combined cap of 1 MiB/s. Each range used HTTPS, the pinned ETag and exact range and length checks. The process writes ranges in order and promotes only after the full size and reference MD5 match. CIFAR-10 completed at 170,498,071 bytes and SHA-256 `6d958be074577803d12ecdefd02955f39262c83c16fe9348329d7fe0b5c001ce`.
+
+`scripts.viper_benchmark_data --benchmarks cifar10` verified 50,000 training and 10,000 test images, class coverage, five manifests, and 15 exact seeded comparisons with the released train and test transforms. Each trial has 768 known training, 6,000 known test and 4,000 unknown test images. The [aggregate inventory](../results/viper_reproduction/cifar10-inventory.json) records manifest hashes. The exact per-image selections remain in `%LOCALAPPDATA%/OSR-ViPER/inventory-cifar10`.

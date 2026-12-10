@@ -64,3 +64,5 @@ The ViT-B/16 work audited the published method and implemented its available sou
 See the [standard benchmark protocol](VIPER_BENCHMARK_PROTOCOL.md) for source provenance, CIFAR and Tiny-ImageNet inputs, and numerical reproduction status.
 
 See the [CPU and CUDA comparison](VIPER_NUMERICAL_EQUIVALENCE.md), [Table 1 status](VIPER_REPRODUCTION_REPORT.md), and [machine-readable results](../results/viper_reproduction/table1.json). Controlled inputs match the released code at installed timm 1.0.31. Full benchmark trials remain pending.
+
+The [CIFAR-10 inventory](../results/viper_reproduction/cifar10-inventory.json) records the verified archive checksum, sample counts, five cohort hashes and exact transform checks.

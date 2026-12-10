@@ -15,7 +15,7 @@ from scipy.stats import rankdata
 from torch.utils.data import DataLoader
 
 from scripts.viper_benchmark_data import (
-    BENCHMARKS, class_split, literal_setting, manifest, prepare, trial_datasets,
+    BENCHMARKS, class_split, literal_setting, manifest, prepare, required_archives, trial_datasets,
 )
 from scripts.viper_equivalence import UPSTREAM, reference_source
 from viper_osr.engine import environment, exclusive_run, fit, initialize, write_report
@@ -112,10 +112,7 @@ def run(args):
     stats = literal_setting(args.upstream, "stats.py", "dataset_stats")
     cfg = configuration(release, args.method)
     known, unknown = class_split(splits, args.benchmark, args.trial)
-    required = {"tiny-imagenet-200.zip"} if args.benchmark == "tinyimagenet" else {"cifar-10-python.tar.gz"}
-    if args.benchmark.startswith("cifarplus"):
-        required.add("cifar-100-python.tar.gz")
-    data, sources = prepare(args.archives, required=required)
+    data, sources = prepare(args.archives, required=required_archives([args.benchmark]))
     datasets = trial_datasets(data, splits, stats, release["DATASET"]["num_samples_per_class"],
                               args.benchmark, args.trial)
     cohort = {key: manifest(dataset) for key, dataset in

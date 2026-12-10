@@ -1,12 +1,12 @@
 """Acquire only the three Table 1 archives, serially over verified HTTPS ranges."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import os
 from pathlib import Path
 import time
-from urllib.error import URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 
@@ -65,34 +65,38 @@ def read_range(opener, url, etag, start, end, size, rate):
         return data
 
 
-def acquire(root, name, rate):
+def acquire(root, name, rate, connections=1):
     url, size, md5, etag = ARCHIVES[name]
     final = root / name
     partial = root / (name + ".part")
     if not final.exists():
-        opener = build_opener(NoRedirect)
-        with partial.open("ab") as stream:
+        def fetch(start):
+            end = min(start + CHUNK, size) - 1
+            opener = build_opener(NoRedirect)
+            for attempt in range(3):
+                try:
+                    return read_range(opener, url, etag, start, end, size, rate / connections)
+                except OSError:
+                    if attempt == 2:
+                        raise
+                    time.sleep(2 ** attempt)
+
+        with partial.open("ab") as stream, ThreadPoolExecutor(connections) as pool:
             offset = stream.tell()
             if offset > size:
                 raise ValueError(f"Partial exceeds expected size: {name}")
             print(f"{name}: begin at {offset:,} of {size:,} bytes", flush=True)
             while offset < size:
-                end = min(offset + CHUNK, size) - 1
-                for attempt in range(3):
-                    try:
-                        data = read_range(opener, url, etag, offset, end, size, rate)
-                        break
-                    except (OSError, URLError):
-                        if attempt == 2:
-                            raise
-                        time.sleep(2 ** attempt)
-                stream.write(data)
-                stream.flush()
-                os.fsync(stream.fileno())
-                milestone = 32 * 1024 * 1024
-                if (end + 1) // milestone > offset // milestone:
-                    print(f"{name}: {end + 1:,} of {size:,} bytes", flush=True)
-                offset = end + 1
+                starts = range(offset, min(size, offset + CHUNK * connections), CHUNK)
+                for data in pool.map(fetch, starts):
+                    stream.write(data)
+                    stream.flush()
+                    os.fsync(stream.fileno())
+                    milestone = 32 * 1024 * 1024
+                    end = offset + len(data)
+                    if end // milestone > offset // milestone:
+                        print(f"{name}: {end:,} of {size:,} bytes", flush=True)
+                    offset = end
         sha = verify(partial, size, md5)
         partial.replace(final)
     else:
@@ -104,12 +108,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--bytes-per-second", type=int, default=2 * 1024 * 1024)
+    parser.add_argument("--connections", type=int, choices=range(1, 5), default=1)
     args = parser.parse_args()
     if args.bytes_per_second < 1:
         parser.error("--bytes-per-second must be positive")
     args.directory.mkdir(parents=True, exist_ok=True)
     for name in ARCHIVES:
-        print(json.dumps(acquire(args.directory, name, args.bytes_per_second)), flush=True)
+        print(json.dumps(acquire(args.directory, name, args.bytes_per_second, args.connections)), flush=True)
 
 
 if __name__ == "__main__":
