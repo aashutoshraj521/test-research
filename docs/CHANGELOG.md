@@ -24,3 +24,5 @@ Compared the pinned authors' model and trainer with the local implementation on 
 Verified CIFAR-10, built five released trial manifests, verified train and evaluation transforms against upstream, and added bounded range recovery.
 
 Verified CIFAR-100 and all 15 CIFAR benchmark manifests, including exact membership and mapped-label checks against the released filters.
+
+Verified Tiny-ImageNet archive integrity and all 20 primary benchmark cohorts. Recorded archive and cohort digests and the unresolved pretrained checkpoint gate.

@@ -67,3 +67,11 @@ Resumed a 75,243,520-byte partial with up to four in-flight 4 MiB ranges and a c
 CIFAR-100 completed at 169,001,437 bytes with reference MD5 `eb9058c3a382ffc7106e4002c42a8d85` and SHA-256 `85cd44d02ba6437773c5bbd22e183051d648de2e7d6b014e1ef29b855ba677a7`. The loader counted 50,000 training and 10,000 test images across 100 fine-label classes. It uses CIFAR-100 test images for the two unknown cohorts.
 
 The [CIFAR inventory](../results/viper_reproduction/cifar-inventory.json) records all 15 trial manifests, 45 exact membership and remapped-label comparisons with the upstream filters, and 45 exact transformed-tensor comparisons. Across every paired trial, CIFAR+10 and CIFAR+50 have identical known training and test IDs and labels. Final checkpoint reuse depends on matching method, artifact, RNG and settings at execution time.
+
+## Full benchmark input verification
+
+The [final aggregate inventory](../results/viper_reproduction/benchmark-inventory.json) records all three archive hashes and all 20 cohort hashes. Tiny-ImageNet matched reference MD5 `90528d7ca1a48142e341f4ef8d21d0de` at 248,100,043 bytes, with SHA-256 `6198c8ae015e2b3e007c7841da39ec069199b9aa3bfa943a462022fe5e43c821`. The validation annotations matched all 10,000 labeled validation images and all 200 classes. The loader successfully decoded 100,000 train, 10,000 validation and 10,000 unlabeled challenge images. Only the train and validation partitions enter the trial manifests.
+
+The full inventory command exited 0 in 97.632 s. All 60 train/known-test/unknown-test memberships and remapped labels matched the released filtering code, and all 60 seeded transformed examples matched the upstream tensors exactly. This validates the released splits and adapters. Training remains pending historical checkpoint confirmation.
+
+Exact sample IDs, class lists and pending per-trial rows are local under `%LOCALAPPDATA%/OSR-ViPER/inventory`, including `table1-with-cohorts.json`. Its planned seeds are local reproducibility settings. The archive and inventory files are independent of the canonical ImageNet-1K inputs.

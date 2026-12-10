@@ -70,3 +70,7 @@ Verified the official archive against its reference MD5, inventoried 60,000 imag
 ## 2026-12-10 Verified all CIFAR benchmark inputs
 
 Confirmed CIFAR-100 archive integrity, all 15 CIFAR trial manifests, and exact upstream membership, target mapping and transform checks on 45 partitions. CIFAR+10 and CIFAR+50 share known training and test IDs in every matched trial. The full ViPER suite passed 47 tests in 22.252 s and pip reported no broken requirements. Evidence is in the [CIFAR inventory](../results/viper_reproduction/cifar-inventory.json). Tiny-ImageNet is in progress. The CIFAR-10 checkpoint is `c894a6e`.
+
+## 2026-12-10 Completed standard benchmark input verification
+
+Verified all three archives, decoded 120,000 Tiny-ImageNet JPEGs, and built 20 released cohort manifests. Sixty membership/label checks and 60 transformed-tensor checks matched the upstream source exactly. The latest suite passed 47 tests in 25.156 s with exit 0, and `pip check` reported no broken requirements. The [full inventory](../results/viper_reproduction/benchmark-inventory.json) records digests and counts. The [reproduction report](VIPER_REPRODUCTION_REPORT.md) records zero completed training trials, the historical checkpoint gate and the independent ImageNet transfer snapshot. Resume with the paired CIFAR-10 pilot after confirming weight provenance or receiving explicit authorization for the pinned-default reconstruction. The CIFAR+ checkpoint is `f29618b`.
