@@ -30,3 +30,6 @@ Preparation only. No acquisition, production or training. See docs/EXPERIMENT_IN
 
 ## 2026-12-10 ViPER reference audit
 Started on clean experimental main at 985613adb98d2065d02b3c9fd1d7cc543da6f0a8, synchronized with origin/main. Working branch codex/viper-osr. Verified the paper link, upstream revision and source discrepancies in [the reference audit](VIPER_REFERENCE_AUDIT.md). Next implement the ViT/VPT and objective modes. Missing official entry point and exact historical pretrained artifact remain open. Implementation and synthetic verification only.
+
+## 2026-12-10 ViT and VPT architecture
+Implemented fixed-grid timm ViT-B/16 and deep layer prompts, with explicit local checkpoint validation. Six small-tensor model tests passed. Next verify both objectives and run the full-size synthetic pass.
