@@ -9,6 +9,7 @@ from io import BytesIO
 from pathlib import Path, PurePosixPath
 import pickle
 import tarfile
+from types import SimpleNamespace
 from zipfile import ZipFile
 
 import torch
@@ -267,6 +268,34 @@ def verify_transforms(dataset, transform):
     torch.testing.assert_close(actual, expected, rtol=0, atol=0)
 
 
+def verify_membership(dataset, classes, cap, factory):
+    """Run the released filter against trusted labels and stand-in row IDs."""
+    split = dataset.split
+
+    class ArchiveView:
+        def __init__(self, *_args, **_kwargs):
+            self.targets = split.targets
+            self.data = np.arange(len(split.targets))
+            if split.archive is not None:
+                self.samples = list(zip(split.images, split.targets, strict=True))
+
+    names = {"cifar10": "CIFAR10_Filtered", "cifar100": "CIFAR100_Filtered",
+             "tinyimagenet": "Tiny_ImageNet_Filtered"}
+    scope = {"datasets": SimpleNamespace(CIFAR10=ArchiveView, CIFAR100=ArchiveView),
+             "ImageFolder": ArchiveView, "np": np}
+    exec(factory, scope)
+    reference = scope[names[split.dataset]](
+        root="archive", train=cap is not None, classes=classes, num_samples_per_class=cap)
+    if split.archive is None:
+        expected = list(zip(reference.data.tolist(), reference.targets.tolist(), strict=True))
+        actual = dataset.rows
+    else:
+        expected = reference.samples
+        actual = [(split.images[index], label) for index, label in dataset.rows]
+    if actual != expected:
+        raise ValueError(f"Membership or mapped labels differ for {split.dataset}/{split.partition}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archives", type=Path, required=True)
@@ -280,6 +309,10 @@ def main():
     reference = {}
     source = reference_source(args.upstream, "datasets/augmentation.py")
     exec(compile(source, "viper/datasets/augmentation.py", "exec"), reference)
+    factory_tree = ast.parse(reference_source(args.upstream, "datasets/factory.py"))
+    subset_names = {"CIFAR10_Filtered", "CIFAR100_Filtered", "Tiny_ImageNet_Filtered"}
+    factory_tree.body = [node for node in factory_tree.body if getattr(node, "name", None) in subset_names]
+    factory = compile(factory_tree, "viper/datasets/factory.py", "exec")
     import yaml
     cap = yaml.safe_load(reference_source(args.upstream, "default_configs.yaml"))["DATASET"]["num_samples_per_class"]
     benchmarks = list(dict.fromkeys(args.benchmarks))
@@ -292,8 +325,9 @@ def main():
             datasets = trial_datasets(data, splits, stats, cap, benchmark, trial)
             cohort = {key: manifest(dataset) for key, dataset in
                       zip(("train", "known_test", "unknown_test"), datasets, strict=True)}
-            for dataset, transform in zip(datasets, ("train_augmentation", "test_augmentation",
-                                                     "test_augmentation"), strict=True):
+            for index, dataset in enumerate(datasets):
+                transform = "test_augmentation" if index else "train_augmentation"
+                verify_membership(dataset, unknown if index == 2 else known, None if index else cap, factory)
                 verify_transforms(dataset, reference[transform](
                     224, stats[benchmark]["mean"], stats[benchmark]["std"]))
             target = args.output / benchmark / f"trial-{trial:02}.json"
@@ -305,6 +339,7 @@ def main():
                                               "counts": {name: len(rows) for name, rows in cohort.items()}})
     write_report(args.output / "inventory.json", {"upstream": UPSTREAM, "sources": reports,
                                                  "cohorts": cohort_summary,
+                                                 "exact_membership_comparisons": 15 * len(benchmarks),
                                                  "exact_transform_comparisons": 15 * len(benchmarks)})
     print(f"Verified {len(reports)} archives and wrote {5 * len(benchmarks)} trial manifests")
 

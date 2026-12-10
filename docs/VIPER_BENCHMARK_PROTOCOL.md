@@ -61,3 +61,9 @@ Use `--method viper` for the other half of the pair. The runner records raw logi
 Resumed a 75,243,520-byte partial with up to four in-flight 4 MiB ranges and a combined cap of 1 MiB/s. Each range used HTTPS, the pinned ETag and exact range and length checks. The process writes ranges in order and promotes only after the full size and reference MD5 match. CIFAR-10 completed at 170,498,071 bytes and SHA-256 `6d958be074577803d12ecdefd02955f39262c83c16fe9348329d7fe0b5c001ce`.
 
 `scripts.viper_benchmark_data --benchmarks cifar10` verified 50,000 training and 10,000 test images, class coverage, five manifests, and 15 exact seeded comparisons with the released train and test transforms. Each trial has 768 known training, 6,000 known test and 4,000 unknown test images. The [aggregate inventory](../results/viper_reproduction/cifar10-inventory.json) records manifest hashes. The exact per-image selections remain in `%LOCALAPPDATA%/OSR-ViPER/inventory-cifar10`.
+
+## CIFAR+10 and CIFAR+50 acquisition milestone
+
+CIFAR-100 completed at 169,001,437 bytes with reference MD5 `eb9058c3a382ffc7106e4002c42a8d85` and SHA-256 `85cd44d02ba6437773c5bbd22e183051d648de2e7d6b014e1ef29b855ba677a7`. The loader counted 50,000 training and 10,000 test images across 100 fine-label classes. It uses CIFAR-100 test images for the two unknown cohorts.
+
+The [CIFAR inventory](../results/viper_reproduction/cifar-inventory.json) records all 15 trial manifests, 45 exact membership and remapped-label comparisons with the upstream filters, and 45 exact transformed-tensor comparisons. Across every paired trial, CIFAR+10 and CIFAR+50 have identical known training and test IDs and labels. Final checkpoint reuse depends on matching method, artifact, RNG and settings at execution time.

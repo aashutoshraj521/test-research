@@ -22,3 +22,5 @@ Reverified the paper and official release, documented reproduction blockers, and
 Compared the pinned authors' model and trainer with the local implementation on CPU and CUDA. Added serial verified acquisition, public benchmark cohort construction, checkpointed trial execution, tests and reproducibility evidence.
 
 Verified CIFAR-10, built five released trial manifests, verified train and evaluation transforms against upstream, and added bounded range recovery.
+
+Verified CIFAR-100 and all 15 CIFAR benchmark manifests, including exact membership and mapped-label checks against the released filters.

@@ -4,7 +4,7 @@ Start with the [project status](docs/PROJECT_STATUS.md), [six-experiment evidenc
 
 Historical selections and pipeline recommendations are experimental. Researcher approval is required for adoption. The [implementation record](https://github.com/aashutoshraj521/osr-research/blob/main/docs/IMPLEMENTATION_RECORD.md) governs finalized decisions.
 
-ViPER implementation and synthetic verification are documented in the [reference audit](docs/VIPER_REFERENCE_AUDIT.md), [experiment protocol](docs/VIPER_EXPERIMENT_PROTOCOL.md) and [verification report](docs/VIPER_VERIFICATION_REPORT.md). Actual training requires explicit authorization.
+The ViPER [reference audit](docs/VIPER_REFERENCE_AUDIT.md), [CPU and CUDA comparison](docs/VIPER_NUMERICAL_EQUIVALENCE.md) and [standard benchmark protocol](docs/VIPER_BENCHMARK_PROTOCOL.md) document the architecture and Table 1 reproduction. See the [reproduction report](docs/VIPER_REPRODUCTION_REPORT.md) for trial status and the [ImageNet experiment protocol](docs/VIPER_EXPERIMENT_PROTOCOL.md) for the separate, approval-gated study.
 
 ## SAM ImageNet Foreground Extraction Benchmark & Instance Verification
 

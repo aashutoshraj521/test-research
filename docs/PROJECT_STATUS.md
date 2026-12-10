@@ -66,3 +66,7 @@ The controlled comparison passed 73 checks per device on CPU and RTX 4000 Ada. T
 ## 2026-12-10 Verified CIFAR-10 archive and cohorts
 
 Verified the official archive against its reference MD5, inventoried 60,000 images, saved all five CIFAR-10 OSR trial manifests and matched 15 reference transforms exactly. The [inventory](../results/viper_reproduction/cifar10-inventory.json) records the archive and manifest hashes. Five focused benchmark tests passed in 0.369 s, including ordered range recovery. CIFAR-100 and Tiny-ImageNet transfer and verification continue. CIFAR-10 training remains blocked on historical weight provenance. The numerical equivalence checkpoint is `9aa9679`.
+
+## 2026-12-10 Verified all CIFAR benchmark inputs
+
+Confirmed CIFAR-100 archive integrity, all 15 CIFAR trial manifests, and exact upstream membership, target mapping and transform checks on 45 partitions. CIFAR+10 and CIFAR+50 share known training and test IDs in every matched trial. The full ViPER suite passed 47 tests in 22.252 s and pip reported no broken requirements. Evidence is in the [CIFAR inventory](../results/viper_reproduction/cifar-inventory.json). Tiny-ImageNet is in progress. The CIFAR-10 checkpoint is `c894a6e`.
