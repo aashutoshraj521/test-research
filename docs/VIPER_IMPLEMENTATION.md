@@ -16,7 +16,7 @@ Deep VPT inserts ten learned tokens after CLS at every layer. Each block after t
 | OE | Batch mean of cross-entropy against uniform soft labels | Batch mean of the sum over K squared probability deviations from 1/K |
 | Total | Clean-label CE + λ·OE | Clean-label CE + λ·OE |
 
-The modes share the same batch-wide permutation distribution. A fresh permutation is drawn on each shuffled forward. CLS retains its original embedding and positional index. Prompts are inserted after the image positions are added, so their order does not depend on the permutation. Both forwards use the same pixels, patch order and model parameters. The disabled objective runs one clean forward and CE only. To use the paper equations in an explicitly approved custom JSON config, set `position_mode` to `paper`, `permutation` to `full_batch_shared_one_draw`, and `oe_mode` to `paper_squared`.
+The modes share the same batch-wide permutation distribution. A fresh permutation is drawn on each shuffled forward. CLS retains its original embedding and positional index. Prompts are inserted after the image positions are added, so their order does not depend on the permutation. Both forwards use the same pixels, patch order and model parameters. The disabled objective runs one clean forward and CE only. The researcher approved equations 2–5 for `VIT-E01` and `VIT-E02` on 2026-12-10. Both profiles set `position_mode` to `paper`, `permutation` to `full_batch_shared_one_draw`, and `oe_mode` to `paper_squared`, with λ = 0.5. `ViPER-released-reference` uses the released mode.
 
 ## Offline initialization
 

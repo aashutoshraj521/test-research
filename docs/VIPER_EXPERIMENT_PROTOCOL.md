@@ -5,12 +5,12 @@ All profiles are set to require explicit execution authorization. The two ablati
 | Profile | Training input | ViPER |
 | --- | --- | --- |
 | ViPER-released-reference | Original CIFAR-10 with released square resize, RandAugment and CIFAR normalization | Released two-addition behavior and uniform CE |
-| VIT-E01 | Full original RGB of each matched eligible target instance | On |
-| VIT-E02 | Corresponding stored centered foreground RGB | On |
+| VIT-E01 | Full original RGB of each matched eligible target instance | Paper equations 2–5 |
+| VIT-E02 | Corresponding stored centered foreground RGB | Paper equations 2–5 |
 | VIT-A01 | Same original inputs as VIT-E01 | Off |
 | VIT-A02 | Same foreground inputs as VIT-E02 | Off |
 
-VIT-E01 and VIT-E02 share one cohort, known WNID order, trial seeds, head initialization, checkpoint candidate, transform geometry rules, update budget, sampling order, objective and score. The prototype uses one exposure per eligible annotated instance per epoch in both conditions. Multiple instances from the same source repeat its full original in VIT-E01, each retaining its own box WNID. This can increase the influence of multi-box sources and a full photograph can contain several objects. Keep the instance-level sampler pending final production review. There is no unmatched baseline in this protocol.
+On 2026-12-10 the researcher approved single-addition positional embeddings, one full patch-position permutation per shuffled batch, and squared-error outlier exposure with λ = 0.5 for VIT-E01 and VIT-E02. The pair shares one cohort, known WNID order, trial seeds, head initialization, checkpoint candidate, transform geometry rules, update budget, sampling order, objective and score. The prototype uses one exposure per eligible annotated instance per epoch in both conditions. Multiple instances from the same source repeat its full original in VIT-E01, each retaining its own box WNID. This can increase the influence of multi-box sources and a full photograph can contain several objects. Keep the instance-level sampler pending final production review. There is no unmatched baseline in this protocol.
 
 The ImageNet adapter consumes native RGB data based on the adopted C2 + D_adapt policy. It decodes RGB with EXIF orientation, bilinearly resizes within a 224 square, centers on black, and normalizes once with the released ImageNet profile's mean and standard deviation. Aspect ratio is preserved and no augmentation alters the background. Fixed-grid positions prevent accidental bucket or interpolation use. Differences between full-image and cropped-foreground inputs include object scale and framing. This comparison alone cannot isolate those factors from background content. The canonical five-condition experiment remains the authority on the broader comparison.
 
@@ -75,7 +75,7 @@ foreach ($profile in 'VIT-E01','VIT-E02') {
 }
 ```
 
-Only with separate ablation authorization, use these commands.
+The current VIT-A01 and VIT-A02 profiles inherit the released clean position path. A matched ablation of the approved primary pair requires the single-addition clean path and separate researcher authorization. After that alignment and authorization, use these commands.
 
 ```powershell
 & $py -m viper_osr train VIT-A01 @dataArgs --weights $weights --sha256 $sha --trial 0 --authorize-training --authorize-ablation

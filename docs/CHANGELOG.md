@@ -13,3 +13,5 @@ Added permanent instructions, [status](PROJECT_STATUS.md), [evidence index](EXPE
 ## 2026-12-10
 
 Added the ViPER ViT-B/16 implementation, released and paper objective modes, five guarded profiles, paired data validation, resumable training, open-set evaluation and semantic probe interfaces. See [ViPER verification](VIPER_VERIFICATION_REPORT.md).
+
+Applied the researcher-approved ViPER paper equations to VIT-E01 and VIT-E02. See the [experiment protocol](VIPER_EXPERIMENT_PROTOCOL.md) for the exact modes and scope.

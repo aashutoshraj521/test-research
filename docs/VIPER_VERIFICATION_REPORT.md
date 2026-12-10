@@ -97,3 +97,7 @@ The training partial file length was 3,477,078,016 bytes. Two `download_torrent.
 - Final documentation is the subsequent commit adding this report on `codex/viper-osr`.
 
 See [the experiment protocol](VIPER_EXPERIMENT_PROTOCOL.md) for exact commands and required future data. Selecting the production class split, matching and weighting policy, fixed-size transform, and pretrained artifact remains a research approval decision.
+
+## 2026-12-10 Approved profile configuration check
+
+Ran `.venv/Scripts/python.exe -B -S -m viper_osr validate-config PROFILE` for all five profiles. VIT-E01 and VIT-E02 resolved to a single position addition, one shared permutation per shuffled batch and squared-error OE. Compared all resolved settings against the preceding Git revision and found exactly the three approved overrides on the two primary profiles. The released reference and both ablations matched their preceding resolved settings, and all five profiles require explicit training authorization. This check used configuration validation only. No training, dataset acquisition or checkpoint acquisition was initiated.

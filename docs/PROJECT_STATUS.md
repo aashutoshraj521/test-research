@@ -51,3 +51,7 @@ Final combined verification for this checkpoint passed 40 tests in 14.476 second
 
 ## 2026-12-10 ViPER implementation handoff
 Final combined suite passed 41 tests in 23.008 seconds, including the safetensors loader. See [implementation](VIPER_IMPLEMENTATION.md), [future commands and protocol](VIPER_EXPERIMENT_PROTOCOL.md), and [verification report](VIPER_VERIFICATION_REPORT.md). Production data verification, official benchmark reproduction and evaluation of the ImageNet hypothesis remain pending. Next require completed preprocessing, approved WNID splits and matched cohort, artifact approval and explicit training authorization. The canonical osr-research checkout was verified clean at 4f130c6e7a0ca13ba2602cca9bf36b56cd9ceeea.
+
+## 2026-12-10 Paper-equation mode approved for VIT-E01 and VIT-E02
+
+Applied the researcher-approved paper position and loss equations to the primary pair at λ = 0.5. All five profiles passed configuration validation with Python site packages disabled. The resolved primary settings differ only in experiment ID, image condition and output path. The released reference and ablations match the previous revision. Production validation and training still require the inputs and authorization listed in the [experiment protocol](VIPER_EXPERIMENT_PROTOCOL.md). The existing dataset transfer was inspected read-only.

@@ -72,10 +72,16 @@
     },
     "VIT-E01": {
       "condition": "original",
+      "position_mode": "paper",
+      "permutation": "full_batch_shared_one_draw",
+      "oe_mode": "paper_squared",
       "output": "outputs/viper/VIT-E01"
     },
     "VIT-E02": {
       "condition": "foreground",
+      "position_mode": "paper",
+      "permutation": "full_batch_shared_one_draw",
+      "oe_mode": "paper_squared",
       "output": "outputs/viper/VIT-E02"
     },
     "VIT-A01": {
