@@ -18,3 +18,5 @@ Applied the researcher-approved ViPER paper equations to VIT-E01 and VIT-E02. Se
 
 ## 2026-12-10 Standard ViPER benchmarks
 Reverified the paper and official release, documented reproduction blockers, and recorded the benchmark acquisition plan.
+
+Compared the pinned authors' model and trainer with the local implementation on CPU and CUDA. Added serial verified acquisition, public benchmark cohort construction, checkpointed trial execution, tests and reproducibility evidence.

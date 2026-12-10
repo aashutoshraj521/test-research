@@ -9,7 +9,7 @@ import numpy as np
 from test_viper_model import fixture
 from viper_osr.config import load_config, require_training_authorization
 from viper_osr.engine import (
-    TrainingProgress, atomic_write, capture_rng, checkpoint, exclusive_run, initialize, optimize_batch,
+    TrainingProgress, atomic_write, capture_rng, checkpoint, exclusive_run, fit, initialize, optimize_batch,
     optimizer_and_scheduler, restore_checkpoint, stream_seed,
 )
 
@@ -97,3 +97,26 @@ class EngineTests(unittest.TestCase):
                 atomic_write(out, fail)
             self.assertEqual(out.read_bytes(), b"valid")
             self.assertEqual(list(Path(tmp).iterdir()), [out])
+
+    def test_benchmark_telemetry_persists_known_test_selection_and_resumes(self):
+        cfg = {**load_config("ViPER-released-reference"), "epochs": 1, "batch_size": 2}
+        device = torch.device("cpu")
+        streams = initialize(223, 0, device)
+        model = fixture()
+        dataset = [{"image": torch.randn(3, 8, 8), "label": label} for label in (0, 1)]
+        checks = []
+        run = {"checkpoint_selection": "known_test_top1"}
+        with tempfile.TemporaryDirectory() as tmp:
+            before = lambda: checks.append(True)
+            result = fit(model, dataset, dataset, cfg, device, streams, run, tmp,
+                         before_epoch=before, report_epoch=True)
+            self.assertEqual(len(checks), 1)
+            self.assertIn("known_test_top1", result.history[0])
+            self.assertNotIn("known_validation_top1", result.history[0])
+            self.assertEqual(result.history[0]["weighted_oe"],
+                             cfg["lambda_oe"] * result.history[0]["oe"])
+            self.assertGreater(result.history[0]["samples_per_second"], 0)
+            resumed = fit(model, dataset, dataset, cfg, device, streams, run, tmp,
+                          resume=Path(tmp) / "latest.pt", before_epoch=before, report_epoch=True)
+            self.assertEqual(len(checks), 1)
+            self.assertEqual(result, resumed)

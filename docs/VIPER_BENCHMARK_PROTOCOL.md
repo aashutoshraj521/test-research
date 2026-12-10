@@ -21,3 +21,36 @@ All three official hosts returned HTTP 200 and the listed lengths for HTTPS HEAD
 At startup the ImageNet training manifest recorded 2,302 of 70,524 pieces and 4,827,643,904 of 147,897,477,120 verified bytes. The partial file length was 4,836,032,512 bytes. Validation remained complete with 3,217 of 3,217 pieces, 6,744,924,160 bytes and verified SHA-256 `c7e06a6c0baccf06d8dbeb6577d71efff84673a5dbdd50633ab44f8ea0456ae0`. Two downloader processes and the existing lock file were observed. D: had 974,915,731,456 bytes free. The inspection used lock-free status and file metadata.
 
 The experimental branch started at `f0f34aa`, synchronized with `origin/codex/viper-osr`. The canonical checkout was clean at `4f130c6`, synchronized with `origin/main`. This checkpoint contains zero completed benchmark trials.
+
+## Released Table 1 protocol
+
+| Benchmark | Known classes | Unknown classes | Known training | Known test | Unknown test |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| CIFAR-10 | 6 | 4 | 768 | 6,000 | 4,000 |
+| CIFAR+10 | 4 | 10 | 512 | 4,000 | 1,000 |
+| CIFAR+50 | 4 | 50 | 512 | 4,000 | 5,000 |
+| Tiny-ImageNet | 20 | 180 | 2,560 | 1,000 | 9,000 |
+
+Counts in this table follow from the released class lists, released cap of 128 known training images per class and standard archive class sizes. The adapter reads the pinned split literals locally, selects the first 128 images per class in loader order and preserves all known and unknown test samples. CIFAR+10 and CIFAR+50 use the same CIFAR-10 known classes for every split, with distinct CIFAR-100 unknown sets. Checkpoint reuse requires equal known sample and transform manifests, initialization, data streams, and training configuration for the matched trial. Tiny-ImageNet uses sorted WNIDs as in ImageFolder and uses the supplied validation annotations to recover class labels. The 10,000 unlabeled challenge images are outside Table 1.
+
+Training uses bilinear resize to 224 × 224, torchvision RandAugment, tensor conversion, and dataset-specific normalization. Evaluation uses the same resize and normalization without augmentation. CIFAR uses mean (0.4914, 0.4822, 0.4465) and standard deviation (0.247, 0.2435, 0.2616). Tiny-ImageNet uses mean (0.4802, 0.4481, 0.3975) and standard deviation (0.2764, 0.2689, 0.2816). Released inference uses clean positions and max softmax at temperature 20, with higher values favoring known samples.
+
+The available trainer uses SGD with momentum 0.9, weight decay 0.0001, no Nesterov, cosine annealing with T_max=50 and eta_min=0 per epoch, FP32, λ=0.5, 50 epochs, batch size 16 and evaluation batch size 128. The data loader uses 16 workers by default and keeps partial batches. The local runner uses zero workers on Windows to preserve memory and keep augmentation RNG in the checkpointed process. Its separate RNG streams pair methods within each trial. Trial 0 uses the released master seed 223 for initialization. Later trials use the repository's SHA-256 seed derivation. The released routine selects checkpoints on known test accuracy and evaluates unknowns every epoch. The local runner retains known test selection, performs unknown inference on the selected checkpoint and reports test-swept F1 only as a descriptive statistic. The missing author training module and unknown historical settings limit comparisons with the published means.
+
+The untagged model name does not identify a single artifact across timm versions. For example, [timm 0.9.16](https://github.com/huggingface/pytorch-image-models/blob/v0.9.16/timm/models/vision_transformer.py#L1054) defines AugReg for this backbone. [timm 1.0.24](https://github.com/huggingface/pytorch-image-models/blob/v1.0.24/timm/models/vision_transformer.py#L1667) lists AugReg2 ahead of AugReg. The current default is [the AugReg2 candidate](https://huggingface.co/timm/vit_base_patch16_224.augreg2_in21k_ft_in1k). No released requirement lock, model identifier, or digest ties either choice to Table 1. The full four-commit upstream history lacks the missing trainer source.
+
+## Local commands
+
+```powershell
+$root = Join-Path $env:LOCALAPPDATA 'OSR-ViPER'
+& .venv/Scripts/python.exe -B -u -m scripts.acquire_viper_benchmarks "$root/archives"
+& .venv/Scripts/python.exe -B -m scripts.viper_benchmark_data --archives "$root/archives" --upstream $ref --output "$root/inventory"
+```
+
+The runner expects a verified inventory, confirmed pretrained file and trusted SHA-256. Its `--upstream` argument is the separate reference checkout. The initial paired pilot is trial 0 for CIFAR-10. Run a single method at a time and preserve the output directory across interruptions. Model and optimization checkpoints stay outside Git.
+
+```powershell
+& .venv/Scripts/python.exe -B -u -m scripts.run_viper_benchmark --archives "$root/archives" --inventory "$root/inventory" --output "$root/runs" --upstream $ref --weights $verifiedWeights --sha256 $trustedSha256 --weight-source $recordedProvenance --benchmark cifar10 --trial 0 --method vpt
+```
+
+Use `--method viper` for the other half of the pair. The runner records raw logits and independently checks AUROC against a rank-based calculation. See the [numerical equivalence report](VIPER_NUMERICAL_EQUIVALENCE.md) for the measurements available before training and the [reproduction report](VIPER_REPRODUCTION_REPORT.md) for Table 1 status.

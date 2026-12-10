@@ -58,3 +58,7 @@ Applied the researcher-approved paper position and loss equations to the primary
 
 ## 2026-12-10 ViPER standard benchmark reproduction startup
 Verified paper, upstream revision, resource isolation, and dataset endpoints. The historical checkpoint and source for the README training entry point are missing. See the [benchmark protocol](VIPER_BENCHMARK_PROTOCOL.md).
+
+## 2026-12-10 ViPER numerical equivalence and benchmark tooling
+
+The controlled comparison passed 73 checks per device on CPU and RTX 4000 Ada. The latest suite passed 46 tests in 24.765 s. Added HTTPS archive acquisition, a split and inventory adapter, and a single-trial runner with raw logits and checkpoint recovery. The [numerical report](VIPER_NUMERICAL_EQUIVALENCE.md) has measured errors. The [Table 1 report](VIPER_REPRODUCTION_REPORT.md) retains all trials as pending while archives transfer and the historical checkpoint remains unconfirmed. Source and acquisition planning is at `ce2a3ee`. The experimental branch holds all benchmark work.

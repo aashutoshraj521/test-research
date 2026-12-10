@@ -11,6 +11,7 @@ import platform
 import random
 import shutil
 import tempfile
+import time
 
 import torch
 import numpy as np
@@ -178,21 +179,28 @@ def restore_checkpoint(path, model, optimizer, scheduler, streams, run, scaler=N
     return TrainingProgress(state["epoch"], state["step"], state["best"], state["history"])
 
 
-def optimize_batch(model, optimizer, batch, cfg, device, generator):
+def optimize_batch(model, optimizer, batch, cfg, device, generator, *, track_accuracy=False):
     model.train()
     labels = batch["label"].to(device)
     if (labels < 0).any():
         raise ValueError("Training batch contains an unknown label")
     optimizer.zero_grad(set_to_none=True)
+    correct = []
+
+    def observe_clean(logits):
+        correct.append((logits.argmax(-1) == labels).sum())
+
     losses = training_objective(
         model, batch["image"].to(device), labels, enabled=cfg["viper_enabled"],
         weight=cfg["lambda_oe"], mode=cfg["oe_mode"], generator=generator,
+        observe_clean=observe_clean if track_accuracy else None,
     )
     if not torch.isfinite(losses.total):
         raise FloatingPointError("Nonfinite ViPER objective")
     losses.total.backward()
     optimizer.step()
-    return tuple(value.item() for value in losses)
+    values = tuple(value.item() for value in losses)
+    return (*values, int(correct[0])) if track_accuracy else values
 
 
 @torch.inference_mode()
@@ -234,16 +242,21 @@ def publish_best(latest, best):
         atomic_write(best, lambda target: shutil.copyfileobj(source, target))
 
 
-def fit(model, train, validation, cfg, device, streams, run, output, resume=None):
+def fit(model, train, validation, cfg, device, streams, run, output, resume=None, *,
+        before_epoch=None, report_epoch=False):
     output = Path(output)
     with exclusive_run(output):
-        return _fit(model, train, validation, cfg, device, streams, run, output, resume)
+        return _fit(model, train, validation, cfg, device, streams, run, output, resume,
+                    before_epoch, report_epoch)
 
 
-def _fit(model, train, validation, cfg, device, streams, run, output, resume):
+def _fit(model, train, validation, cfg, device, streams, run, output, resume,
+         before_epoch, report_epoch):
     optimizer, scheduler = optimizer_and_scheduler(model, cfg)
     latest = output / "latest.pt"
     best = output / "best.pt"
+    score_key = ("known_test_top1" if run.get("checkpoint_selection") == "known_test_top1"
+                 else "known_validation_top1")
     if resume is None and (latest.exists() or best.exists()):
         raise FileExistsError("Output contains checkpoints. Use --resume or choose a new run directory.")
     if resume is not None and Path(resume).resolve() != latest.resolve():
@@ -252,26 +265,37 @@ def _fit(model, train, validation, cfg, device, streams, run, output, resume):
     progress = TrainingProgress(0, 0, None, [])
     if resume is not None:
         progress = restore_checkpoint(resume, model, optimizer, scheduler, streams, run)
-        prior_best = max((r["known_validation_top1"] for r in progress.history[:-1]),
+        prior_best = max((r[score_key] for r in progress.history[:-1]),
                          default=-1.0)
-        if progress.best is not None and progress.history[-1]["known_validation_top1"] > prior_best:
+        if progress.best is not None and progress.history[-1][score_key] > prior_best:
             # Recover an interrupted best publication from the committed latest epoch.
             publish_best(latest, best)
         write_report(output / "training.json", {"run": run, "measured": progress.history})
     train_loader, val_loader = loaders(train, validation, cfg, streams)
     for epoch in range(progress.epoch + 1, cfg["epochs"] + 1):
+        if before_epoch is not None:
+            before_epoch()
+        started = time.perf_counter()
+        if report_epoch and device.type == "cuda":
+            torch.cuda.reset_peak_memory_stats(device)
         totals = np.zeros(3, dtype=np.float64)
         samples = 0
+        correct = 0
         lr = optimizer.param_groups[0]["lr"]
         for batch in train_loader:
             size = len(batch["label"])
-            totals += size * np.asarray(optimize_batch(
+            values = optimize_batch(
                 model, optimizer, batch, cfg, device, streams["permutation"],
-            ))
+                track_accuracy=report_epoch,
+            )
+            totals += size * np.asarray(values[:3])
+            if report_epoch:
+                correct += values[3]
             samples += size
             progress.step += 1
         if not samples:
             raise ValueError("Training partition is empty")
+        train_seconds = time.perf_counter() - started
         top1 = validation_top1(model, val_loader, device)
         scheduler.step()
         progress.epoch = epoch
@@ -279,11 +303,23 @@ def _fit(model, train, validation, cfg, device, streams, run, output, resume):
         if improved:
             progress.best = top1
         progress.history.append(dict(
-            epoch=epoch, global_step=progress.step, lr=lr, known_validation_top1=top1,
+            epoch=epoch, global_step=progress.step, lr=lr,
+            **{score_key: top1},
             **dict(zip(("total", "ce", "oe"), (totals / samples).tolist(), strict=True)),
         ))
+        if report_epoch:
+            progress.history[-1].update(
+                training_top1=correct / samples, train_seconds=train_seconds,
+                samples_per_second=samples / train_seconds,
+                elapsed_seconds=time.perf_counter() - started,
+                peak_gpu_bytes=(torch.cuda.max_memory_allocated(device)
+                                if device.type == "cuda" else None),
+                weighted_oe=cfg["lambda_oe"] * progress.history[-1]["oe"],
+            )
         checkpoint(latest, model, optimizer, scheduler, streams, device, run, progress)
         if improved:
             publish_best(latest, best)
         write_report(output / "training.json", {"run": run, "measured": progress.history})
+        if report_epoch:
+            print(json.dumps(progress.history[-1], allow_nan=False), flush=True)
     return progress

@@ -1,0 +1,960 @@
+{
+  "upstream": "04e293a5eff006e423d1bba711971d40be6fe63f",
+  "device": "cpu",
+  "weights": "shared synthetic ViT-B/16",
+  "torch": "2.10.0+cu128",
+  "atol": 1e-06,
+  "rtol": 1e-05,
+  "lr_after_update": [
+    0.02997040092642407
+  ],
+  "loss": {
+    "total": 2.990225315093994,
+    "ce": 2.0157806873321533,
+    "oe": 1.9488894939422607
+  },
+  "model": {
+    "total": 85895430,
+    "trainable": 96774,
+    "frozen": 85798656,
+    "parameters": {
+      "trainable": {
+        "prompts": 92160,
+        "encoder.head.weight": 4608,
+        "encoder.head.bias": 6
+      },
+      "frozen": {
+        "encoder.cls_token": 768,
+        "encoder.pos_embed": 151296,
+        "encoder.patch_embed.proj.weight": 589824,
+        "encoder.patch_embed.proj.bias": 768,
+        "encoder.blocks.0.norm1.weight": 768,
+        "encoder.blocks.0.norm1.bias": 768,
+        "encoder.blocks.0.attn.qkv.weight": 1769472,
+        "encoder.blocks.0.attn.qkv.bias": 2304,
+        "encoder.blocks.0.attn.proj.weight": 589824,
+        "encoder.blocks.0.attn.proj.bias": 768,
+        "encoder.blocks.0.norm2.weight": 768,
+        "encoder.blocks.0.norm2.bias": 768,
+        "encoder.blocks.0.mlp.fc1.weight": 2359296,
+        "encoder.blocks.0.mlp.fc1.bias": 3072,
+        "encoder.blocks.0.mlp.fc2.weight": 2359296,
+        "encoder.blocks.0.mlp.fc2.bias": 768,
+        "encoder.blocks.1.norm1.weight": 768,
+        "encoder.blocks.1.norm1.bias": 768,
+        "encoder.blocks.1.attn.qkv.weight": 1769472,
+        "encoder.blocks.1.attn.qkv.bias": 2304,
+        "encoder.blocks.1.attn.proj.weight": 589824,
+        "encoder.blocks.1.attn.proj.bias": 768,
+        "encoder.blocks.1.norm2.weight": 768,
+        "encoder.blocks.1.norm2.bias": 768,
+        "encoder.blocks.1.mlp.fc1.weight": 2359296,
+        "encoder.blocks.1.mlp.fc1.bias": 3072,
+        "encoder.blocks.1.mlp.fc2.weight": 2359296,
+        "encoder.blocks.1.mlp.fc2.bias": 768,
+        "encoder.blocks.2.norm1.weight": 768,
+        "encoder.blocks.2.norm1.bias": 768,
+        "encoder.blocks.2.attn.qkv.weight": 1769472,
+        "encoder.blocks.2.attn.qkv.bias": 2304,
+        "encoder.blocks.2.attn.proj.weight": 589824,
+        "encoder.blocks.2.attn.proj.bias": 768,
+        "encoder.blocks.2.norm2.weight": 768,
+        "encoder.blocks.2.norm2.bias": 768,
+        "encoder.blocks.2.mlp.fc1.weight": 2359296,
+        "encoder.blocks.2.mlp.fc1.bias": 3072,
+        "encoder.blocks.2.mlp.fc2.weight": 2359296,
+        "encoder.blocks.2.mlp.fc2.bias": 768,
+        "encoder.blocks.3.norm1.weight": 768,
+        "encoder.blocks.3.norm1.bias": 768,
+        "encoder.blocks.3.attn.qkv.weight": 1769472,
+        "encoder.blocks.3.attn.qkv.bias": 2304,
+        "encoder.blocks.3.attn.proj.weight": 589824,
+        "encoder.blocks.3.attn.proj.bias": 768,
+        "encoder.blocks.3.norm2.weight": 768,
+        "encoder.blocks.3.norm2.bias": 768,
+        "encoder.blocks.3.mlp.fc1.weight": 2359296,
+        "encoder.blocks.3.mlp.fc1.bias": 3072,
+        "encoder.blocks.3.mlp.fc2.weight": 2359296,
+        "encoder.blocks.3.mlp.fc2.bias": 768,
+        "encoder.blocks.4.norm1.weight": 768,
+        "encoder.blocks.4.norm1.bias": 768,
+        "encoder.blocks.4.attn.qkv.weight": 1769472,
+        "encoder.blocks.4.attn.qkv.bias": 2304,
+        "encoder.blocks.4.attn.proj.weight": 589824,
+        "encoder.blocks.4.attn.proj.bias": 768,
+        "encoder.blocks.4.norm2.weight": 768,
+        "encoder.blocks.4.norm2.bias": 768,
+        "encoder.blocks.4.mlp.fc1.weight": 2359296,
+        "encoder.blocks.4.mlp.fc1.bias": 3072,
+        "encoder.blocks.4.mlp.fc2.weight": 2359296,
+        "encoder.blocks.4.mlp.fc2.bias": 768,
+        "encoder.blocks.5.norm1.weight": 768,
+        "encoder.blocks.5.norm1.bias": 768,
+        "encoder.blocks.5.attn.qkv.weight": 1769472,
+        "encoder.blocks.5.attn.qkv.bias": 2304,
+        "encoder.blocks.5.attn.proj.weight": 589824,
+        "encoder.blocks.5.attn.proj.bias": 768,
+        "encoder.blocks.5.norm2.weight": 768,
+        "encoder.blocks.5.norm2.bias": 768,
+        "encoder.blocks.5.mlp.fc1.weight": 2359296,
+        "encoder.blocks.5.mlp.fc1.bias": 3072,
+        "encoder.blocks.5.mlp.fc2.weight": 2359296,
+        "encoder.blocks.5.mlp.fc2.bias": 768,
+        "encoder.blocks.6.norm1.weight": 768,
+        "encoder.blocks.6.norm1.bias": 768,
+        "encoder.blocks.6.attn.qkv.weight": 1769472,
+        "encoder.blocks.6.attn.qkv.bias": 2304,
+        "encoder.blocks.6.attn.proj.weight": 589824,
+        "encoder.blocks.6.attn.proj.bias": 768,
+        "encoder.blocks.6.norm2.weight": 768,
+        "encoder.blocks.6.norm2.bias": 768,
+        "encoder.blocks.6.mlp.fc1.weight": 2359296,
+        "encoder.blocks.6.mlp.fc1.bias": 3072,
+        "encoder.blocks.6.mlp.fc2.weight": 2359296,
+        "encoder.blocks.6.mlp.fc2.bias": 768,
+        "encoder.blocks.7.norm1.weight": 768,
+        "encoder.blocks.7.norm1.bias": 768,
+        "encoder.blocks.7.attn.qkv.weight": 1769472,
+        "encoder.blocks.7.attn.qkv.bias": 2304,
+        "encoder.blocks.7.attn.proj.weight": 589824,
+        "encoder.blocks.7.attn.proj.bias": 768,
+        "encoder.blocks.7.norm2.weight": 768,
+        "encoder.blocks.7.norm2.bias": 768,
+        "encoder.blocks.7.mlp.fc1.weight": 2359296,
+        "encoder.blocks.7.mlp.fc1.bias": 3072,
+        "encoder.blocks.7.mlp.fc2.weight": 2359296,
+        "encoder.blocks.7.mlp.fc2.bias": 768,
+        "encoder.blocks.8.norm1.weight": 768,
+        "encoder.blocks.8.norm1.bias": 768,
+        "encoder.blocks.8.attn.qkv.weight": 1769472,
+        "encoder.blocks.8.attn.qkv.bias": 2304,
+        "encoder.blocks.8.attn.proj.weight": 589824,
+        "encoder.blocks.8.attn.proj.bias": 768,
+        "encoder.blocks.8.norm2.weight": 768,
+        "encoder.blocks.8.norm2.bias": 768,
+        "encoder.blocks.8.mlp.fc1.weight": 2359296,
+        "encoder.blocks.8.mlp.fc1.bias": 3072,
+        "encoder.blocks.8.mlp.fc2.weight": 2359296,
+        "encoder.blocks.8.mlp.fc2.bias": 768,
+        "encoder.blocks.9.norm1.weight": 768,
+        "encoder.blocks.9.norm1.bias": 768,
+        "encoder.blocks.9.attn.qkv.weight": 1769472,
+        "encoder.blocks.9.attn.qkv.bias": 2304,
+        "encoder.blocks.9.attn.proj.weight": 589824,
+        "encoder.blocks.9.attn.proj.bias": 768,
+        "encoder.blocks.9.norm2.weight": 768,
+        "encoder.blocks.9.norm2.bias": 768,
+        "encoder.blocks.9.mlp.fc1.weight": 2359296,
+        "encoder.blocks.9.mlp.fc1.bias": 3072,
+        "encoder.blocks.9.mlp.fc2.weight": 2359296,
+        "encoder.blocks.9.mlp.fc2.bias": 768,
+        "encoder.blocks.10.norm1.weight": 768,
+        "encoder.blocks.10.norm1.bias": 768,
+        "encoder.blocks.10.attn.qkv.weight": 1769472,
+        "encoder.blocks.10.attn.qkv.bias": 2304,
+        "encoder.blocks.10.attn.proj.weight": 589824,
+        "encoder.blocks.10.attn.proj.bias": 768,
+        "encoder.blocks.10.norm2.weight": 768,
+        "encoder.blocks.10.norm2.bias": 768,
+        "encoder.blocks.10.mlp.fc1.weight": 2359296,
+        "encoder.blocks.10.mlp.fc1.bias": 3072,
+        "encoder.blocks.10.mlp.fc2.weight": 2359296,
+        "encoder.blocks.10.mlp.fc2.bias": 768,
+        "encoder.blocks.11.norm1.weight": 768,
+        "encoder.blocks.11.norm1.bias": 768,
+        "encoder.blocks.11.attn.qkv.weight": 1769472,
+        "encoder.blocks.11.attn.qkv.bias": 2304,
+        "encoder.blocks.11.attn.proj.weight": 589824,
+        "encoder.blocks.11.attn.proj.bias": 768,
+        "encoder.blocks.11.norm2.weight": 768,
+        "encoder.blocks.11.norm2.bias": 768,
+        "encoder.blocks.11.mlp.fc1.weight": 2359296,
+        "encoder.blocks.11.mlp.fc1.bias": 3072,
+        "encoder.blocks.11.mlp.fc2.weight": 2359296,
+        "encoder.blocks.11.mlp.fc2.bias": 768,
+        "encoder.norm.weight": 768,
+        "encoder.norm.bias": 768
+      }
+    }
+  },
+  "comparisons": {
+    "clean_inference": {
+      "shape": [
+        2,
+        6
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 1.0
+    },
+    "position_parameter": {
+      "shape": [
+        1,
+        197,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999653
+    },
+    "cls_parameter": {
+      "shape": [
+        1,
+        1,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 1.0000000000000004
+    },
+    "clean/patch": {
+      "shape": [
+        2,
+        196,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999315
+    },
+    "shuffled/patch": {
+      "shape": [
+        2,
+        196,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999315
+    },
+    "clean/positions_added": {
+      "shape": [
+        2,
+        197,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999339
+    },
+    "shuffled/positions_added": {
+      "shape": [
+        2,
+        197,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999413
+    },
+    "clean/block_01_in": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999333
+    },
+    "shuffled/block_01_in": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999398
+    },
+    "clean/block_01_out": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999294
+    },
+    "shuffled/block_01_out": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.999999999999922
+    },
+    "clean/block_02_in": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999315
+    },
+    "shuffled/block_02_in": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999254
+    },
+    "clean/block_02_out": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999248
+    },
+    "shuffled/block_02_out": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999301
+    },
+    "clean/block_03_in": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999261
+    },
+    "shuffled/block_03_in": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999319
+    },
+    "clean/block_03_out": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999294
+    },
+    "shuffled/block_03_out": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999308
+    },
+    "clean/block_04_in": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999296
+    },
+    "shuffled/block_04_in": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999293
+    },
+    "clean/block_04_out": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999448
+    },
+    "shuffled/block_04_out": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999383
+    },
+    "clean/block_05_in": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999438
+    },
+    "shuffled/block_05_in": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999385
+    },
+    "clean/block_05_out": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999368
+    },
+    "shuffled/block_05_out": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999282
+    },
+    "clean/block_06_in": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999362
+    },
+    "shuffled/block_06_in": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999296
+    },
+    "clean/block_06_out": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999251
+    },
+    "shuffled/block_06_out": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999272
+    },
+    "clean/block_07_in": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999266
+    },
+    "shuffled/block_07_in": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999284
+    },
+    "clean/block_07_out": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999292
+    },
+    "shuffled/block_07_out": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999268
+    },
+    "clean/block_08_in": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999287
+    },
+    "shuffled/block_08_in": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999276
+    },
+    "clean/block_08_out": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999296
+    },
+    "shuffled/block_08_out": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999319
+    },
+    "clean/block_09_in": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999287
+    },
+    "shuffled/block_09_in": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999323
+    },
+    "clean/block_09_out": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999339
+    },
+    "shuffled/block_09_out": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999264
+    },
+    "clean/block_10_in": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999337
+    },
+    "shuffled/block_10_in": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.999999999999925
+    },
+    "clean/block_10_out": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999357
+    },
+    "shuffled/block_10_out": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999316
+    },
+    "clean/block_11_in": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999377
+    },
+    "shuffled/block_11_in": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999322
+    },
+    "clean/block_11_out": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999358
+    },
+    "shuffled/block_11_out": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999395
+    },
+    "clean/block_12_in": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999368
+    },
+    "shuffled/block_12_in": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999386
+    },
+    "clean/block_12_out": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999337
+    },
+    "shuffled/block_12_out": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999337
+    },
+    "clean/normalized": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999487
+    },
+    "shuffled/normalized": {
+      "shape": [
+        2,
+        207,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999502
+    },
+    "clean/logits": {
+      "shape": [
+        2,
+        6
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 1.0
+    },
+    "shuffled/logits": {
+      "shape": [
+        2,
+        6
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 1.0
+    },
+    "ce": {
+      "shape": [],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 1.0
+    },
+    "oe": {
+      "shape": [],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 1.0
+    },
+    "total": {
+      "shape": [],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 1.0
+    },
+    "unchanged_reference_positions": {
+      "shape": [
+        1,
+        197,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999653
+    },
+    "unchanged_local_positions": {
+      "shape": [
+        1,
+        197,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999653
+    },
+    "softmax_0": {
+      "shape": [
+        2,
+        6
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 1.0
+    },
+    "softmax_1": {
+      "shape": [
+        2,
+        6
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999999
+    },
+    "knownness": {
+      "shape": [
+        2
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 1.0
+    },
+    "grad/encoder.head.weight": {
+      "shape": [
+        6,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 1.0000000000000002
+    },
+    "grad/encoder.head.bias": {
+      "shape": [
+        6
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 1.0
+    },
+    "grad/prompts": {
+      "shape": [
+        12,
+        10,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999696
+    },
+    "update/prompts": {
+      "shape": [
+        12,
+        10,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 0.9999999999999672
+    },
+    "update/encoder.head.weight": {
+      "shape": [
+        6,
+        768
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 1.0
+    },
+    "update/encoder.head.bias": {
+      "shape": [
+        6
+      ],
+      "max_absolute": 0.0,
+      "mean_absolute": 0.0,
+      "relative_l2": 0.0,
+      "cosine": 1.0
+    }
+  }
+}

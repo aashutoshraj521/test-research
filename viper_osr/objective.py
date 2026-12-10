@@ -21,11 +21,14 @@ def outlier_loss(logits, mode):
     raise ValueError(f"Unknown ViPER OE reduction: {mode}")
 
 
-def training_objective(model, images, labels, *, enabled, weight, mode, generator=None):
+def training_objective(model, images, labels, *, enabled, weight, mode, generator=None,
+                       observe_clean=None):
     active = enabled and weight != 0
     if active and not callable(getattr(model, "position_tokens", None)):
         raise TypeError("ViPER requires a model with patch-position shuffling capability")
     clean = model(images)
+    if observe_clean is not None:
+        observe_clean(clean.detach())
     ce = F.cross_entropy(clean.float(), labels)
     if not active:
         return Loss(ce, ce, ce.new_zeros(()))
