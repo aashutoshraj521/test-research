@@ -42,7 +42,7 @@ def cli_parser():
 
 
 def load_inputs(args, cfg):
-    from .data import ClassSplit, paired_samples, read_input
+    from .data import ClassSplit, exposure_summary, paired_samples, read_input
 
     manifest = read_input(args.manifest or cfg["manifest"], "instance manifest")
     class_split = read_input(args.class_split or cfg["class_split"], "OSR class split")
@@ -55,6 +55,12 @@ def load_inputs(args, cfg):
     classes = ClassSplit.from_json(class_split, benchmark=benchmark)
     samples = paired_samples(manifest, cohort, classes, args.bbox_root, args.foreground_root,
                              benchmark=benchmark)
+    if benchmark:
+        counts = exposure_summary(samples)["class_counts"]["known_train"]
+        if len(classes.classes) != 6 or len(classes.partitions["unknown_test"]) != 4:
+            raise ValueError("The CIFAR-10 reference requires six known and four unknown test classes")
+        if set(counts.values()) != {cfg["reference_train_examples_per_class"]}:
+            raise ValueError("The reference cohort must match the released training count per class")
     provenance = {}
     for key, path in (("manifest", manifest), ("class_split", class_split), ("cohort", cohort)):
         with path.open("rb") as stream:
@@ -73,7 +79,7 @@ def model_config(cfg, initialization):
 def train(args, cfg, classes, samples, provenance, output):
     import torch
     from .data import InputTransform, PairedDataset, exposure_summary
-    from .engine import environment, fit, initialize, write_report
+    from .engine import environment, fit, initialize, stream_seed
     from .model import build_model, parameter_report
 
     device = torch.device(args.device)
@@ -87,7 +93,8 @@ def train(args, cfg, classes, samples, provenance, output):
         if weights.get("sha256") and weights["sha256"] != pinned:
             weights["artifact_status"] = "Explicit local checkpoint differing from configured candidate"
         elif weights.get("sha256"):
-            weights["artifact_status"] = cfg["pretrained_status"]
+            weights.update(artifact_status=cfg["pretrained_status"], source=cfg["pretrained_source"],
+                           revision=cfg["pretrained_revision"])
     else:
         if args.weights is not None or args.sha256 is not None:
             raise ValueError("--resume restores weights from the run checkpoint")
@@ -98,6 +105,8 @@ def train(args, cfg, classes, samples, provenance, output):
     run = {
         "config": cfg, "trial": args.trial, "class_mapping": classes.classes, "inputs": provenance,
         "weights": weights, "environment": environment(device),
+        "seeds": {name: stream_seed(cfg["seed"], args.trial, name) for name in
+                  ("global", "sampling", "validation", "positions")},
         "parameter_report": parameter_report(model), "exposure": exposure_summary(samples),
     }
     train_split = PairedDataset(samples, ("known_train",), cfg["condition"],
@@ -144,7 +153,9 @@ def evaluate(args, cfg, classes, samples, provenance, output):
         "score_direction": "higher_is_known", "calibration_target": cfg["known_acceptance"],
         "calibration_rows": calibration_rows, "test_rows": test_rows,
         "environment": environment(device),
-        "measured": evaluate_test_rows(test_rows, len(classes.classes), threshold),
+        "measured": evaluate_test_rows(
+            test_rows, len(classes.classes), threshold, reference=cfg["input_policy"] == "released_cifar10",
+        ),
     }
     with args.checkpoint.open("rb") as stream:
         tag = hashlib.file_digest(stream, "sha256").hexdigest()

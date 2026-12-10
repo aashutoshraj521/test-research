@@ -4,6 +4,7 @@
     "resolution": 224,
     "initialization": "local_pretrained",
     "pretrained_source": "timm/vit_base_patch16_224.augreg2_in21k_ft_in1k",
+    "pretrained_revision": "063c6c38a5d8510b2e57df480445e94b231dad2c",
     "pretrained_sha256": "32aa17d6e17b43500f531d5f6dc9bc93e56ed8841b8a75682e1bb295d722405b",
     "pretrained_status": "pinned candidate; exact author checkpoint unresolved",
     "prompt_type": "deep",

@@ -42,3 +42,6 @@ Added five disabled-by-default profiles, the authorized CLI entry points and epo
 
 ## 2026-12-10 Matched data adapter
 Added the schema 1.2 foreground Parquet projection, explicit source-group cohort, shared WNID labels and instance exposures. Seven temporary-image tests passed. Production integration still requires an approved cohort, class split and final manifests. Next verify scoring and semantic probes.
+
+## 2026-12-10 OSR metrics and semantic interfaces
+Eight OSR tests passed, including AUROC agreement with SciPy on tied fixtures and distinct reference endpoint diagnostics. Four semantic fixture tests passed. Added cross-condition evaluation hooks. Next run the combined verification and record evidence.
