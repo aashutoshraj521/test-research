@@ -55,3 +55,7 @@ Does filtering before guarded dilation improve on raw masks? Compare C0 (all), C
 
 ## Phase A software fixture, 2026-12-09
 Can class-blind shapes reduce external padding at equal pixels? Seven synthetic rectangles with alternating column masks exercise the hypothesis. [Fixture](../scripts/test_osr_buckets.py) and [prototype](../scripts/osr_buckets.py) extend 70cc605. Run .venv/Scripts/python.exe scripts/test_osr_buckets.py from root. [Results](bucket_fixture.json) in square, log K-means, grid order give 53.57%, 28.57%, 7.14% mean external padding at 112 pixels each. One partial batch each. No classifier. These deterministic in-sample software checks have no statistical uncertainty estimate or generalization claim. Extreme ratios initially violated area after snapping. Project infeasible centers to nearest admissible log ratio. Nearest mask sampling can erase thin stripes. Defer any selection pending approval and held-out geometry.
+
+## ViPER implementation preparation
+
+The ViT-B/16 work audited the published method and implemented its available source behavior in a guarded research framework. Evidence in the [reference audit](VIPER_REFERENCE_AUDIT.md), [implementation](VIPER_IMPLEMENTATION.md), [protocol](VIPER_EXPERIMENT_PROTOCOL.md) and [verification report](VIPER_VERIFICATION_REPORT.md) covers dataset-independent checks. Training, benchmark reproduction and ImageNet conclusions remain pending.

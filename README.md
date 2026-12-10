@@ -4,6 +4,8 @@ Start with the [project status](docs/PROJECT_STATUS.md), [six-experiment evidenc
 
 Historical selections and pipeline recommendations are experimental. Researcher approval is required for adoption. The [implementation record](https://github.com/aashutoshraj521/osr-research/blob/main/docs/IMPLEMENTATION_RECORD.md) governs finalized decisions.
 
+ViPER implementation and synthetic verification are documented in the [reference audit](docs/VIPER_REFERENCE_AUDIT.md), [experiment protocol](docs/VIPER_EXPERIMENT_PROTOCOL.md) and [verification report](docs/VIPER_VERIFICATION_REPORT.md). Actual training requires explicit authorization.
+
 ## SAM ImageNet Foreground Extraction Benchmark & Instance Verification
 
 Controlled experimental evaluation selecting the optimal Segment Anything Model (SAM) variant for bounding-box-guided foreground extraction on ImageNet (`ILSVRC2012` bounding boxes evaluated against pixel-level `ImageNet-S` ground truth).

@@ -6,6 +6,7 @@ import unittest
 
 import torch
 from timm.models.vision_transformer import VisionTransformer
+from safetensors.torch import save_file
 
 from viper_osr.model import PromptedViT, load_local_backbone, parameter_report, shuffled_positions
 
@@ -100,6 +101,19 @@ class ModelTests(unittest.TestCase):
             expected = model.encoder.forward_head(model.forward_features(images))
             torch.testing.assert_close(model(images), expected)
         torch.testing.assert_close(torch.random.get_rng_state(), state)
+
+    def test_local_safetensors_format(self):
+        source, target = fixture().encoder, fixture().encoder
+        state = {name: tensor for name, tensor in source.state_dict().items()
+                 if not name.startswith("head.")}
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "checkpoint.safetensors"
+            save_file(state, path)
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            report = load_local_backbone(target, path, digest)
+            self.assertEqual(report["sha256"], digest)
+            self.assertEqual(report["discarded"], [])
+            torch.testing.assert_close(target.patch_embed.proj.weight, source.patch_embed.proj.weight)
 
     def test_local_weights_and_key_validation(self):
         source = fixture().encoder
