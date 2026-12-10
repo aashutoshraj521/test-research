@@ -36,3 +36,6 @@ Implemented fixed-grid timm ViT-B/16 and deep layer prompts, with explicit local
 
 ## 2026-12-10 ViPER permutation and objectives
 Five objective tests passed. One full ViT-B/16 CUDA synthetic forward/backward verified 85,895,430 total, 96,774 trainable, 85,798,656 frozen parameters for K=6. Next add guarded configuration and epoch-boundary state.
+
+## 2026-12-10 Guarded training and resume
+Added five disabled-by-default profiles, the authorized CLI entry points and epoch-boundary optimizer, scheduler, RNG, and checkpoint state. Four synthetic framework tests passed. CLI denied an unauthorized invocation before loading data. Next checkpoint the canonical manifest adapter and OSR metrics.

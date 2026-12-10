@@ -33,3 +33,6 @@ Thumbs.db
 .env
 *.tmp
 *.bak
+
+# Local ViPER experiment outputs
+outputs/viper/

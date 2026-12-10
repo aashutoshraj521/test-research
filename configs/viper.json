@@ -1,0 +1,95 @@
+{
+  "common": {
+    "model": "vit_base_patch16_224",
+    "resolution": 224,
+    "initialization": "local_pretrained",
+    "pretrained_source": "timm/vit_base_patch16_224.augreg2_in21k_ft_in1k",
+    "pretrained_sha256": "32aa17d6e17b43500f531d5f6dc9bc93e56ed8841b8a75682e1bb295d722405b",
+    "pretrained_status": "pinned candidate; exact author checkpoint unresolved",
+    "prompt_type": "deep",
+    "prompt_tokens": 10,
+    "prompt_dropout": 0,
+    "position_mode": "released",
+    "permutation": "full_batch_shared_two_draws",
+    "oe_mode": "released_uniform_ce",
+    "viper_enabled": true,
+    "lambda_oe": 0.5,
+    "optimizer": "SGD",
+    "lr": 0.01,
+    "momentum": 0.9,
+    "nesterov": false,
+    "weight_decay": 0.0001,
+    "scheduler": "CosineAnnealingLR",
+    "eta_min": 0,
+    "epochs": 50,
+    "batch_size": 16,
+    "eval_batch_size": 128,
+    "seed": 42,
+    "trials": 5,
+    "workers": 0,
+    "input_policy": "letterbox",
+    "mean": [
+      0.4802,
+      0.4481,
+      0.3975
+    ],
+    "std": [
+      0.2764,
+      0.2689,
+      0.2816
+    ],
+    "score": "released_msp",
+    "temperature": 20,
+    "threshold_policy": "known_validation_acceptance",
+    "known_acceptance": 0.95,
+    "checkpoint_policy": "best_known_validation_top1_and_latest_epoch",
+    "training_authorized_by_default": false,
+    "ablation": false,
+    "manifest": null,
+    "cohort": null,
+    "class_split": null
+  },
+  "profiles": {
+    "ViPER-released-reference": {
+      "condition": "original",
+      "input_policy": "released_cifar10",
+      "lr": 0.03,
+      "seed": 223,
+      "reference_benchmark": "cifar10",
+      "reference_train_examples_per_class": 128,
+      "mean": [
+        0.4914,
+        0.4822,
+        0.4465
+      ],
+      "std": [
+        0.247,
+        0.2435,
+        0.2616
+      ],
+      "output": "outputs/viper/ViPER-released-reference"
+    },
+    "VIT-E01": {
+      "condition": "original",
+      "output": "outputs/viper/VIT-E01"
+    },
+    "VIT-E02": {
+      "condition": "foreground",
+      "output": "outputs/viper/VIT-E02"
+    },
+    "VIT-A01": {
+      "condition": "original",
+      "viper_enabled": false,
+      "lambda_oe": 0,
+      "ablation": true,
+      "output": "outputs/viper/VIT-A01"
+    },
+    "VIT-A02": {
+      "condition": "foreground",
+      "viper_enabled": false,
+      "lambda_oe": 0,
+      "ablation": true,
+      "output": "outputs/viper/VIT-A02"
+    }
+  }
+}
