@@ -24,6 +24,7 @@ def cli_parser():
         cmd.add_argument("--bbox-root", type=Path)
         cmd.add_argument("--foreground-root", type=Path)
         if name == "validate-data":
+            cmd.add_argument("--verify-images", action="store_true")
             continue
         cmd.add_argument("--trial", type=int, default=0, help="Zero-based trial index")
         cmd.add_argument("--device", default="cuda:0")
@@ -181,15 +182,18 @@ def main(argv=None):
             cfg = model_config(cfg, args.initialization)
         classes, samples, provenance = load_inputs(args, cfg)
         if args.command == "validate-data":
-            from .data import exposure_summary
-            print(json.dumps(exposure_summary(samples) | {"inputs": provenance}, indent=2))
+            from .data import exposure_summary, verify_paired_images
+            report = exposure_summary(samples) | {"inputs": provenance}
+            if args.verify_images:
+                report["images_verified"] = verify_paired_images(samples)
+            print(json.dumps(report, indent=2))
             return
         output = (args.output or Path(cfg["output"])) / f"trial-{args.trial:02d}"
         if args.command == "train":
             train(args, cfg, classes, samples, provenance, output)
         else:
             evaluate(args, cfg, classes, samples, provenance, output)
-    except (FileNotFoundError, FileExistsError, PermissionError, ValueError) as exc:
+    except (OSError, ValueError) as exc:
         parser.exit(2, f"ViPER: {exc}\n")
 
 

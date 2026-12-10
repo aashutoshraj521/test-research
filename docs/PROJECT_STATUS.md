@@ -45,3 +45,6 @@ Added the schema 1.2 foreground Parquet projection, explicit source-group cohort
 
 ## 2026-12-10 OSR metrics and semantic interfaces
 Eight OSR tests passed, including AUROC agreement with SciPy on tied fixtures and distinct reference endpoint diagnostics. Four semantic fixture tests passed. Added cross-condition evaluation hooks. Next run the combined verification and record evidence.
+
+## 2026-12-10 Dataset-independent verification
+Final combined verification for this checkpoint passed 40 tests in 14.476 seconds (0 failures, 0 skips). Covers objective, architecture, inputs, checkpoint resume, atomic and exclusive writes, calibration, semantic interfaces and CLI gates. CUDA smoke and dependency evidence will be recorded in the final report. No production dataset, training, preprocessing, or artifact acquisition was initiated.

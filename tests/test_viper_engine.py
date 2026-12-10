@@ -9,7 +9,7 @@ import numpy as np
 from test_viper_model import fixture
 from viper_osr.config import load_config, require_training_authorization
 from viper_osr.engine import (
-    TrainingProgress, atomic_write, capture_rng, checkpoint, initialize, optimize_batch,
+    TrainingProgress, atomic_write, capture_rng, checkpoint, exclusive_run, initialize, optimize_batch,
     optimizer_and_scheduler, restore_checkpoint, stream_seed,
 )
 
@@ -76,6 +76,15 @@ class EngineTests(unittest.TestCase):
             torch.testing.assert_close(torch.randperm(12, generator=streams["sampling"]), sampler)
             for original, loaded in zip(model.parameters(), restored.parameters(), strict=True):
                 torch.testing.assert_close(original, loaded, rtol=0, atol=0)
+
+    def test_run_lock_rejects_concurrent_writers_and_releases(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            with exclusive_run(out), self.assertRaisesRegex(PermissionError, "active writer"):
+                with exclusive_run(out):
+                    self.fail("Second writer unexpectedly acquired lock")
+            with exclusive_run(out):
+                self.assertTrue((out / "writer.lock").is_file())
 
     def test_atomic_write_preserves_valid_target_on_failure(self):
         def fail(stream):

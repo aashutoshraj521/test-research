@@ -1,5 +1,6 @@
 """Reproducible optimization and atomic epoch-boundary resume."""
 
+from contextlib import contextmanager
 from dataclasses import dataclass
 import hashlib
 from importlib.metadata import version
@@ -8,6 +9,7 @@ import os
 from pathlib import Path
 import platform
 import random
+import shutil
 import tempfile
 
 import torch
@@ -208,19 +210,54 @@ def validation_top1(model, data, device):
     return correct / total
 
 
+@contextmanager
+def exclusive_run(output):
+    """The OS releases the lock when a process exits, including interruption."""
+    output.mkdir(parents=True, exist_ok=True)
+    with (output / "writer.lock").open("a+b") as stream:
+        stream.seek(0)
+        if os.name == "nt":
+            import msvcrt
+            lock = lambda: msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            lock = lambda: fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        try:
+            lock()
+        except OSError as exc:
+            raise PermissionError(f"Training output already has an active writer: {output}") from exc
+        yield
+
+
+def publish_best(latest, best):
+    with Path(latest).open("rb") as source:
+        atomic_write(best, lambda target: shutil.copyfileobj(source, target))
+
+
 def fit(model, train, validation, cfg, device, streams, run, output, resume=None):
     output = Path(output)
+    with exclusive_run(output):
+        return _fit(model, train, validation, cfg, device, streams, run, output, resume)
+
+
+def _fit(model, train, validation, cfg, device, streams, run, output, resume):
     optimizer, scheduler = optimizer_and_scheduler(model, cfg)
     latest = output / "latest.pt"
     best = output / "best.pt"
     if resume is None and (latest.exists() or best.exists()):
         raise FileExistsError("Output contains checkpoints. Use --resume or choose a new run directory.")
-    if resume is not None and latest.exists() and Path(resume).resolve() != latest.resolve():
-        raise ValueError("Resume latest.pt or use an empty output directory to fork a run")
+    if resume is not None and Path(resume).resolve() != latest.resolve():
+        raise ValueError("Resume latest.pt in the selected output directory")
 
     progress = TrainingProgress(0, 0, None, [])
     if resume is not None:
         progress = restore_checkpoint(resume, model, optimizer, scheduler, streams, run)
+        prior_best = max((r["known_validation_top1"] for r in progress.history[:-1]),
+                         default=-1.0)
+        if progress.best is not None and progress.history[-1]["known_validation_top1"] > prior_best:
+            # Recover an interrupted best publication from the committed latest epoch.
+            publish_best(latest, best)
+        write_report(output / "training.json", {"run": run, "measured": progress.history})
     train_loader, val_loader = loaders(train, validation, cfg, streams)
     for epoch in range(progress.epoch + 1, cfg["epochs"] + 1):
         totals = np.zeros(3, dtype=np.float64)
@@ -247,6 +284,6 @@ def fit(model, train, validation, cfg, device, streams, run, output, resume=None
         ))
         checkpoint(latest, model, optimizer, scheduler, streams, device, run, progress)
         if improved:
-            checkpoint(best, model, optimizer, scheduler, streams, device, run, progress)
+            publish_best(latest, best)
         write_report(output / "training.json", {"run": run, "measured": progress.history})
     return progress

@@ -13,6 +13,7 @@ from PIL import Image
 from viper_osr.config import load_config
 from viper_osr.data import (
     COLUMNS, ClassSplit, InputTransform, PairedDataset, exposure_summary, paired_samples,
+    verify_paired_images,
 )
 
 
@@ -47,7 +48,7 @@ class DatasetTests(unittest.TestCase):
             self.rows.append(dict(
                 instance_id=iid, source_image_id=source,
                 source_split="train" if source in {"a", "b"} else "validation",
-                box_idx=index, wnid=cls, disposition="PASS",
+                box_idx=index, wnid=cls, disposition="PASS", active_membership=True,
                 bbox_image_path=original.name, final_image_path=foreground.name,
                 source_image_sha256=hashlib.sha256(original.read_bytes()).hexdigest(),
                 final_image_sha256=hashlib.sha256(foreground.read_bytes()).hexdigest(),
@@ -97,6 +98,13 @@ class DatasetTests(unittest.TestCase):
         self.assertEqual(exposure_summary(samples)["multi_instance_sources"], 1)
         unknown = PairedDataset(samples, ("unknown_test",), "original", transform)[0]
         self.assertEqual((unknown["label"], unknown["difficulty"]), (-1, "hard"))
+
+    def test_verify_images_checks_declared_byte_provenance(self):
+        samples = self.samples()
+        self.assertEqual(verify_paired_images(samples), 13)
+        Image.new("L", (20, 10), 20).save(samples[0].original)
+        with self.assertRaisesRegex(ValueError, "Image SHA-256 mismatch"):
+            verify_paired_images(samples)
 
     def test_csv_projection_also_loads(self):
         self.manifest = self.root / "fixture.csv"

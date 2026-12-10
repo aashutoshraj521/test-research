@@ -3,6 +3,7 @@
 from collections import Counter
 import csv
 from dataclasses import dataclass
+import hashlib
 import json
 from pathlib import Path, PurePosixPath
 import re
@@ -17,7 +18,7 @@ from scripts.osr_buckets import footprint
 
 PARTITIONS = ("known_train", "known_validation", "known_test", "unknown_validation", "unknown_test")
 COLUMNS = ("instance_id", "source_image_id", "source_split", "box_idx", "wnid",
-           "disposition", "bbox_image_path", "final_image_path",
+           "disposition", "active_membership", "bbox_image_path", "final_image_path",
            "source_image_sha256", "final_image_sha256")
 ELIGIBLE = {"PASS", "FLAGGED_FOR_REVIEW"}
 
@@ -140,7 +141,8 @@ def paired_samples(manifest, cohort, classes, bbox_root, foreground_root, *, ben
         iid = row["instance_id"]
         if iid not in assignments:
             continue
-        if iid in samples or row["disposition"] not in ELIGIBLE:
+        if (iid in samples or row["disposition"] not in ELIGIBLE
+                or str(row["active_membership"]).lower() != "true"):
             raise ValueError(f"Duplicate or inactive cohort instance: {iid}")
         partition = assignments[iid]
         wnid = row["wnid"]
@@ -235,6 +237,27 @@ class PairedDataset(Dataset):
             "original_path": str(sample.original), "foreground_path": str(sample.foreground),
             "difficulty": sample.difficulty,
         }
+
+
+def verify_paired_images(samples):
+    """Verify image byte provenance and complete decode once per unique path."""
+    expected = {}
+    for sample in samples:
+        for path, digest in ((sample.original, sample.source_digest),
+                             (sample.foreground, sample.foreground_digest)):
+            if expected.setdefault(path, digest) != digest:
+                raise ValueError(f"Conflicting manifest SHA-256 values for {path}")
+    for path, digest in expected.items():
+        with path.open("rb") as stream:
+            actual = hashlib.file_digest(stream, "sha256").hexdigest()
+            if actual != digest:
+                raise ValueError(f"Image SHA-256 mismatch for {path}")
+            stream.seek(0)
+            with Image.open(stream) as image:
+                image.verify()
+        with Image.open(path) as image:
+            ImageOps.exif_transpose(image).convert("RGB").load()
+    return len(expected)
 
 
 def exposure_summary(samples):
