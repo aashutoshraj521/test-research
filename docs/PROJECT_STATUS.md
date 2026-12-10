@@ -27,3 +27,6 @@ Preparation only. No acquisition, production or training. See docs/EXPERIMENT_IN
 
 ### 2026-12-09 Phase A — Measure synthetic padding and retain partial geometry batches (parent 70cc605)
 Preparation only. No acquisition, production or training. See docs/EXPERIMENT_INDEX.md for evidence and outstanding gates.
+
+## 2026-12-10 ViPER reference audit
+Started on clean experimental main at 985613adb98d2065d02b3c9fd1d7cc543da6f0a8, synchronized with origin/main. Working branch codex/viper-osr. Verified the paper link, upstream revision and source discrepancies in [the reference audit](VIPER_REFERENCE_AUDIT.md). Next implement the ViT/VPT and objective modes. Missing official entry point and exact historical pretrained artifact remain open. Implementation and synthetic verification only.
