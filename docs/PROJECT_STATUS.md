@@ -55,3 +55,6 @@ Final combined suite passed 41 tests in 23.008 seconds, including the safetensor
 ## 2026-12-10 Paper-equation mode approved for VIT-E01 and VIT-E02
 
 Applied the researcher-approved paper position and loss equations to the primary pair at λ = 0.5. All five profiles passed configuration validation with Python site packages disabled. The resolved primary settings differ only in experiment ID, image condition and output path. The released reference and ablations match the previous revision. Production validation and training still require the inputs and authorization listed in the [experiment protocol](VIPER_EXPERIMENT_PROTOCOL.md). The existing dataset transfer was inspected read-only.
+
+## 2026-12-10 ViPER standard benchmark reproduction startup
+Verified paper, upstream revision, resource isolation, and dataset endpoints. The historical checkpoint and source for the README training entry point are missing. See the [benchmark protocol](VIPER_BENCHMARK_PROTOCOL.md).

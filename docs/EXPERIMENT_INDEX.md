@@ -59,3 +59,6 @@ Can class-blind shapes reduce external padding at equal pixels? Seven synthetic 
 ## ViPER implementation preparation
 
 The ViT-B/16 work audited the published method and implemented its available source behavior in a guarded research framework. Evidence in the [reference audit](VIPER_REFERENCE_AUDIT.md), [implementation](VIPER_IMPLEMENTATION.md), [protocol](VIPER_EXPERIMENT_PROTOCOL.md) and [verification report](VIPER_VERIFICATION_REPORT.md) covers dataset-independent checks. Training, benchmark reproduction and ImageNet conclusions remain pending.
+
+## ViPER Table 1 benchmark reproduction
+See the [standard benchmark protocol](VIPER_BENCHMARK_PROTOCOL.md) for source provenance, CIFAR and Tiny-ImageNet inputs, and numerical reproduction status.
