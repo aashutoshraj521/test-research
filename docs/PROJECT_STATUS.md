@@ -39,3 +39,6 @@ Five objective tests passed. One full ViT-B/16 CUDA synthetic forward/backward v
 
 ## 2026-12-10 Guarded training and resume
 Added five disabled-by-default profiles, the authorized CLI entry points and epoch-boundary optimizer, scheduler, RNG, and checkpoint state. Four synthetic framework tests passed. CLI denied an unauthorized invocation before loading data. Next checkpoint the canonical manifest adapter and OSR metrics.
+
+## 2026-12-10 Matched data adapter
+Added the schema 1.2 foreground Parquet projection, explicit source-group cohort, shared WNID labels and instance exposures. Seven temporary-image tests passed. Production integration still requires an approved cohort, class split and final manifests. Next verify scoring and semantic probes.
